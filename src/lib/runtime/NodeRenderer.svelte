@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import type { Component, Snippet } from 'svelte';
 	import type { BuilderConfig, BuilderMode, BuilderNode, BuilderRenderContext } from '../types.js';
 	import BuilderSlot from './BuilderSlot.svelte';
 	import { setNodeRenderContext } from './render-context.js';
@@ -37,6 +37,9 @@
 		}
 		return undefined;
 	});
+	const RenderComponent = $derived(
+		definition?.component as unknown as Component<Record<string, unknown>> | undefined
+	);
 	const builder = $derived<BuilderRenderContext>({
 		Slot: BuilderSlot,
 		isEditing: mode === 'edit',
@@ -46,13 +49,12 @@
 	const style = $derived(spacingStyle(node.props));
 </script>
 
-{#if definition}
-	{@const Component = definition.component}
+{#if RenderComponent}
 	<svelte:boundary>
 		{#if style}
-			<div class="spb-node-spacing" {style}><Component {...node.props} {builder} /></div>
+			<div class="spb-node-spacing" {style}><RenderComponent {...node.props} {builder} /></div>
 		{:else}
-			<Component {...node.props} {builder} />
+			<RenderComponent {...node.props} {builder} />
 		{/if}
 		{#snippet failed()}
 			<div role="status">Could not render {node.type}.</div>

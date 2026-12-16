@@ -9,7 +9,11 @@
 	const Slot = $derived(builder?.Slot);
 </script>
 
-<div class:spb-columns-three={columns === 3} class="spb-columns" style={background ? `background-color:${background}` : undefined}>
+<div
+	class:spb-columns-three={columns === 3}
+	class="spb-columns"
+	style={background ? `background-color:${background}` : undefined}
+>
 	{#if Slot}
 		<div class="spb-column"><Slot name="column1" /></div>
 		<div class="spb-column"><Slot name="column2" /></div>

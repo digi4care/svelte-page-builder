@@ -1,4 +1,4 @@
-import { createBuilderConfig } from '$lib/index.js';
+import { createBuilderConfig } from '#lib/index.js';
 import Callout from './Callout.svelte';
 import ProductList from './ProductList.svelte';
 
@@ -11,7 +11,14 @@ export const config = createBuilderConfig({
 			defaultProps: { text: 'Helpful note', tone: 'info' },
 			fields: {
 				text: { type: 'textarea', label: 'Text' },
-				tone: { type: 'select', label: 'Tone', options: [{ label: 'Info', value: 'info' }, { label: 'Warning', value: 'warning' }] }
+				tone: {
+					type: 'select',
+					label: 'Tone',
+					options: [
+						{ label: 'Info', value: 'info' },
+						{ label: 'Warning', value: 'warning' }
+					]
+				}
 			}
 		},
 		ProductList: {

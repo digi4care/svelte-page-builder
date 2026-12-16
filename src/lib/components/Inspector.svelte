@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Copy from 'lucide-svelte/icons/copy';
-	import Settings2 from 'lucide-svelte/icons/settings-2';
-	import Trash2 from 'lucide-svelte/icons/trash-2';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Settings2 from '@lucide/svelte/icons/settings-2';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { findNode } from '../core/tree.js';
 	import { SPACING_KEYS, spacingFields } from '../core/spacing.js';
 	import type { EditorController } from '../editor/controller.svelte.js';
@@ -28,8 +28,22 @@
 			<h2>{definition.label}</h2>
 			{#if !editor.readonly}
 				<span class="spb-inspector-actions">
-					<button type="button" class="spb-icon-btn" aria-label={`Duplicate ${definition.label}`} onclick={() => onduplicate(node.id)}><Copy size={14} /></button>
-					<button type="button" class="spb-icon-btn" aria-label={`Delete ${definition.label}`} onclick={() => ondelete(node.id)}><Trash2 size={14} /></button>
+					<button
+						type="button"
+						class="spb-icon-btn"
+						aria-label={`Duplicate ${definition.label}`}
+						onclick={() => onduplicate(node.id)}
+					>
+						<Copy size={14} />
+					</button>
+					<button
+						type="button"
+						class="spb-icon-btn"
+						aria-label={`Delete ${definition.label}`}
+						onclick={() => ondelete(node.id)}
+					>
+						<Trash2 size={14} />
+					</button>
 				</span>
 			{/if}
 		</header>
@@ -42,7 +56,7 @@
 					<AutoField
 						id={`field-${node.id}-${name}`}
 						field={field!}
-						name={name}
+						{name}
 						value={node.props[name]}
 						readOnly={editor.readonly}
 						customFields={editor.config.fields}

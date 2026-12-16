@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import * as api from '../../src/lib/index.js';
 import * as runtime from '../../src/lib/runtime/index.js';
 

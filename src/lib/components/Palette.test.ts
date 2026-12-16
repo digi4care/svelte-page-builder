@@ -1,10 +1,15 @@
 import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen } from '@testing-library/svelte';
-import { expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vite-plus/test';
 import Palette from './Palette.svelte';
 
 const components = {
-	Heading: { label: 'Heading', category: 'Typography', component: (() => {}) as never, defaultProps: {} },
+	Heading: {
+		label: 'Heading',
+		category: 'Typography',
+		component: (() => {}) as never,
+		defaultProps: {}
+	},
 	Image: { label: 'Image', category: 'Media', component: (() => {}) as never, defaultProps: {} }
 };
 

@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import type { BuilderConfig } from '../types.js';
 import Broken from './__fixtures__/Broken.svelte';
 import Container from './__fixtures__/Container.svelte';
@@ -22,7 +22,10 @@ const config: BuilderConfig = {
 
 describe('PageRenderer', () => {
 	it('passes stored props to registered leaf component', () => {
-		render(PageRenderer, { config, document: { version: 1, root: [{ id: 'leaf', type: 'Leaf', props: { text: 'Hello' } }] } });
+		render(PageRenderer, {
+			config,
+			document: { version: 1, root: [{ id: 'leaf', type: 'Leaf', props: { text: 'Hello' } }] }
+		});
 		expect(screen.getByTestId('leaf')).toHaveTextContent('Hello');
 	});
 
@@ -31,7 +34,14 @@ describe('PageRenderer', () => {
 			config,
 			document: {
 				version: 1,
-				root: [{ id: 'container', type: 'Container', props: {}, slots: { content: [{ id: 'leaf', type: 'Leaf', props: { text: 'Nested' } }] } }]
+				root: [
+					{
+						id: 'container',
+						type: 'Container',
+						props: {},
+						slots: { content: [{ id: 'leaf', type: 'Leaf', props: { text: 'Nested' } }] }
+					}
+				]
 			}
 		});
 		expect(screen.getByTestId('container')).toContainElement(screen.getByText('Nested'));
@@ -40,7 +50,13 @@ describe('PageRenderer', () => {
 	it('renders unknown type fallback without breaking siblings', () => {
 		render(PageRenderer, {
 			config,
-			document: { version: 1, root: [{ id: 'missing', type: 'Missing', props: {} }, { id: 'leaf', type: 'Leaf', props: { text: 'Safe' } }] }
+			document: {
+				version: 1,
+				root: [
+					{ id: 'missing', type: 'Missing', props: {} },
+					{ id: 'leaf', type: 'Leaf', props: { text: 'Safe' } }
+				]
+			}
 		});
 		expect(screen.getByRole('status')).toHaveTextContent('Missing');
 		expect(screen.getByText('Safe')).toBeVisible();
@@ -49,7 +65,13 @@ describe('PageRenderer', () => {
 	it('isolates failed custom components', () => {
 		render(PageRenderer, {
 			config,
-			document: { version: 1, root: [{ id: 'broken', type: 'Broken', props: {} }, { id: 'leaf', type: 'Leaf', props: { text: 'Safe' } }] }
+			document: {
+				version: 1,
+				root: [
+					{ id: 'broken', type: 'Broken', props: {} },
+					{ id: 'leaf', type: 'Leaf', props: { text: 'Safe' } }
+				]
+			}
 		});
 		expect(screen.getByRole('status')).toHaveTextContent('Broken');
 		expect(screen.getByText('Safe')).toBeVisible();

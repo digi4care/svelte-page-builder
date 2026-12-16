@@ -17,6 +17,7 @@
 ## Task 1: Test infrastructure and package boundaries
 
 **Files:**
+
 - Modify: `package.json`
 - Modify: `vite.config.ts`
 - Create: `vitest.setup.ts`
@@ -38,10 +39,10 @@ Add scripts:
 
 ```json
 {
-  "test": "vitest run",
-  "test:watch": "vitest",
-  "test:e2e": "playwright test",
-  "validate": "bun run test && bun run check && bun run lint && bun run prepack"
+	"test": "vitest run",
+	"test:watch": "vitest",
+	"test:e2e": "playwright test",
+	"validate": "bun run test && bun run check && bun run lint && bun run prepack"
 }
 ```
 
@@ -49,19 +50,19 @@ Add exports:
 
 ```json
 {
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "svelte": "./dist/index.js",
-      "default": "./dist/index.js"
-    },
-    "./runtime": {
-      "types": "./dist/runtime/index.d.ts",
-      "svelte": "./dist/runtime/index.js",
-      "default": "./dist/runtime/index.js"
-    },
-    "./styles.css": "./dist/styles.css"
-  }
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"svelte": "./dist/index.js",
+			"default": "./dist/index.js"
+		},
+		"./runtime": {
+			"types": "./dist/runtime/index.d.ts",
+			"svelte": "./dist/runtime/index.js",
+			"default": "./dist/runtime/index.js"
+		},
+		"./styles.css": "./dist/styles.css"
+	}
 }
 ```
 
@@ -75,11 +76,11 @@ import * as api from '../../src/lib/index.js';
 import * as runtime from '../../src/lib/runtime/index.js';
 
 describe('public API', () => {
-  it('exposes editor and runtime entry points', () => {
-    expect(api).toHaveProperty('PageBuilder');
-    expect(api).toHaveProperty('createBuilderConfig');
-    expect(runtime).toHaveProperty('PageRenderer');
-  });
+	it('exposes editor and runtime entry points', () => {
+		expect(api).toHaveProperty('PageBuilder');
+		expect(api).toHaveProperty('createBuilderConfig');
+		expect(runtime).toHaveProperty('PageRenderer');
+	});
 });
 ```
 
@@ -104,6 +105,7 @@ Expected: test runner starts; failure references missing API rather than config.
 ## Task 2: Public types and extensible config registry
 
 **Files:**
+
 - Create: `src/lib/types.ts`
 - Create: `src/lib/core/config.ts`
 - Create: `src/lib/core/config.test.ts`
@@ -126,9 +128,9 @@ Desired API:
 
 ```ts
 const config = createBuilderConfig({
-  builtins: false,
-  components: { Callout: calloutDefinition },
-  fields: { icon: iconFieldDefinition }
+	builtins: false,
+	components: { Callout: calloutDefinition },
+	fields: { icon: iconFieldDefinition }
 });
 
 const extended = mergeBuilderConfig(base, extension, { allowOverrides: ['Button'] });
@@ -150,35 +152,35 @@ Include:
 export type BuilderProps = Record<string, unknown>;
 
 export interface BuilderNode {
-  id: string;
-  type: string;
-  props: BuilderProps;
-  slots?: Record<string, BuilderNode[]>;
+	id: string;
+	type: string;
+	props: BuilderProps;
+	slots?: Record<string, BuilderNode[]>;
 }
 
 export interface BuilderDocument {
-  version: 1;
-  root: BuilderNode[];
+	version: 1;
+	root: BuilderNode[];
 }
 
 export interface SlotDefinition {
-  label?: string;
-  accepts?: string[];
-  max?: number;
-  min?: number;
+	label?: string;
+	accepts?: string[];
+	max?: number;
+	min?: number;
 }
 
 export interface ComponentDefinition<Props extends BuilderProps = BuilderProps> {
-  component: Component<Props & { builder?: BuilderRenderContext }>;
-  label: string;
-  category?: string;
-  description?: string;
-  defaultProps: Props;
-  fields?: FieldSchema<Props>;
-  slots?: Record<string, SlotDefinition>;
-  canDelete?: boolean;
-  canDuplicate?: boolean;
-  canMove?: boolean;
+	component: Component<Props & { builder?: BuilderRenderContext }>;
+	label: string;
+	category?: string;
+	description?: string;
+	defaultProps: Props;
+	fields?: FieldSchema<Props>;
+	slots?: Record<string, SlotDefinition>;
+	canDelete?: boolean;
+	canDuplicate?: boolean;
+	canMove?: boolean;
 }
 ```
 
@@ -187,6 +189,7 @@ Add discriminated field types and `CustomFieldDefinition`. Use `Component` from 
 **Step 4: Implement registry helpers**
 
 Rules:
+
 - `builtins` defaults true.
 - `builtInComponents` imported lazily through plain object module, not engine special cases.
 - duplicate keys throw `BuilderConfigError` unless listed in `allowOverrides`.
@@ -213,6 +216,7 @@ It should now fail only for missing `PageBuilder`/`PageRenderer`.
 ## Task 3: Pure tree queries and immutable commands
 
 **Files:**
+
 - Create: `src/lib/core/tree.ts`
 - Create: `src/lib/core/tree.test.ts`
 - Modify: `src/lib/index.ts`
@@ -220,12 +224,14 @@ It should now fail only for missing `PageBuilder`/`PageRenderer`.
 **Step 1: Write failing tests in small groups**
 
 Group A—queries:
+
 - find root node by ID
 - find nested node and location `{ parentId, slot, index }`
 - return null for unknown ID
 - detect ID anywhere in subtree
 
 Group B—commands:
+
 - insert at root and named slot
 - update props without mutating source
 - delete subtree
@@ -256,8 +262,8 @@ Public result shape:
 
 ```ts
 export type CommandResult =
-  | { ok: true; document: BuilderDocument; selectedId?: string }
-  | { ok: false; error: BuilderCommandError };
+	| { ok: true; document: BuilderDocument; selectedId?: string }
+	| { ok: false; error: BuilderCommandError };
 ```
 
 Implement recursive structural sharing. Do not mutate input. Regenerate IDs recursively on duplication. Preserve unknown props exactly.
@@ -279,6 +285,7 @@ Avoid path abstractions beyond requirements.
 ## Task 4: Slot rules and document validation
 
 **Files:**
+
 - Create: `src/lib/core/validation.ts`
 - Create: `src/lib/core/validation.test.ts`
 - Create: `src/lib/core/slot-rules.ts`
@@ -288,6 +295,7 @@ Avoid path abstractions beyond requirements.
 **Step 1: Write failing slot-rule tests**
 
 Cover:
+
 - accepted type allowed
 - unlisted type rejected when `accepts` exists
 - unknown slot rejected
@@ -304,6 +312,7 @@ bun run test src/lib/core/slot-rules.test.ts
 **Step 3: Write failing document-validation tests**
 
 Cover issue paths and codes for:
+
 - malformed input
 - unsupported version
 - duplicate ID across distant branches
@@ -320,10 +329,10 @@ Desired result:
 const result = validateDocument(input, config);
 expect(result.ok).toBe(false);
 expect(result.issues).toContainEqual({
-  path: ['root', 0, 'slots', 'content', 1, 'id'],
-  code: 'duplicate-id',
-  message: expect.any(String),
-  severity: 'error'
+	path: ['root', 0, 'slots', 'content', 1, 'id'],
+	code: 'duplicate-id',
+	message: expect.any(String),
+	severity: 'error'
 });
 ```
 
@@ -342,6 +351,7 @@ bun run test src/lib/core/validation.test.ts src/lib/core/slot-rules.test.ts
 ## Task 5: History and editor controller
 
 **Files:**
+
 - Create: `src/lib/editor/history.ts`
 - Create: `src/lib/editor/history.test.ts`
 - Create: `src/lib/editor/controller.svelte.ts`
@@ -352,6 +362,7 @@ bun run test src/lib/core/validation.test.ts src/lib/core/slot-rules.test.ts
 **Step 1: Write failing history tests**
 
 Cover:
+
 - initial document not undoable
 - commit enables undo
 - undo enables redo
@@ -367,6 +378,7 @@ History uses immutable plain snapshots and cursor. No Svelte dependency.
 **Step 3: Write failing controller tests**
 
 Cover:
+
 - document command emits one plain snapshot
 - selection/viewport do not emit change
 - invalid command does not emit
@@ -400,6 +412,7 @@ bun run check
 ## Task 6: Recursive runtime renderer and public slot contract
 
 **Files:**
+
 - Create: `src/lib/runtime/PageRenderer.svelte`
 - Create: `src/lib/runtime/NodeRenderer.svelte`
 - Create: `src/lib/runtime/BuilderSlot.svelte`
@@ -411,11 +424,13 @@ bun run check
 **Step 1: Write failing renderer tests**
 
 Create test-only Svelte fixtures under `src/lib/runtime/__fixtures__/`:
+
 - `Leaf.svelte` displays prop
 - `Container.svelte` renders `<builder.Slot name="content" />`
 - `Broken.svelte` throws during render
 
 Cover:
+
 - leaf receives stored props
 - container renders nested slot recursively
 - unknown type uses fallback
@@ -432,6 +447,7 @@ bun run test src/lib/runtime/PageRenderer.test.ts
 **Step 3: Implement render context**
 
 `NodeRenderer` resolves definition and creates node-scoped context containing:
+
 - node
 - config
 - mode (`render`/`edit`)
@@ -457,6 +473,7 @@ bun run check
 ## Task 7: Built-in field inspector and custom field extension
 
 **Files:**
+
 - Create: `src/lib/fields/AutoField.svelte`
 - Create: `src/lib/fields/FieldLabel.svelte`
 - Create: `src/lib/fields/CustomFieldHost.svelte`
@@ -468,6 +485,7 @@ bun run check
 **Step 1: Write failing tests**
 
 Cover one behavior each:
+
 - text input updates value
 - number input emits number or undefined, never accidental string
 - select/radio map typed option value
@@ -500,6 +518,7 @@ bun run check
 ## Task 8: Prebuilt component package
 
 **Files:**
+
 - Create: `src/lib/builtins/Heading.svelte`
 - Create: `src/lib/builtins/Text.svelte`
 - Create: `src/lib/builtins/Button.svelte`
@@ -514,6 +533,7 @@ bun run check
 **Step 1: Write failing registry tests**
 
 Assert:
+
 - six expected built-ins exist
 - every default prop matches field shape
 - Section declares `content` slot
@@ -546,6 +566,7 @@ bun run check
 ## Task 9: Editable canvas and accessible DnD adapter
 
 **Files:**
+
 - Create: `src/lib/dnd/controller.ts`
 - Create: `src/lib/dnd/drop-id.ts`
 - Create: `src/lib/dnd/drop-id.test.ts`
@@ -566,6 +587,7 @@ Use JSON-safe/base64url or URI-component fields. Keep saved document free from D
 **Step 3: Write failing canvas component tests**
 
 Cover:
+
 - click selects node
 - Delete removes selected deletable node
 - click palette item inserts into selected compatible slot/root
@@ -592,6 +614,7 @@ bun run check
 ## Task 10: Editor shell and public `PageBuilder`
 
 **Files:**
+
 - Create: `src/lib/components/PageBuilder.svelte`
 - Create: `src/lib/components/Toolbar.svelte`
 - Create: `src/lib/components/Toaster.svelte`
@@ -604,6 +627,7 @@ bun run check
 **Step 1: Write failing shell tests**
 
 Cover:
+
 - palette, canvas, inspector render
 - viewport buttons change canvas width without document callback
 - undo/redo button state follows history
@@ -645,6 +669,7 @@ Task 1 public API smoke test should now pass.
 ## Task 11: Extensibility-focused playground
 
 **Files:**
+
 - Create: `src/routes/playground/Callout.svelte`
 - Create: `src/routes/playground/IconField.svelte`
 - Create: `src/routes/playground/config.ts`
@@ -655,6 +680,7 @@ Task 1 public API smoke test should now pass.
 **Step 1: Write failing playground smoke test**
 
 Assert visible:
+
 - builder title
 - built-in Heading palette item
 - custom Callout palette item
@@ -665,9 +691,9 @@ Assert visible:
 
 ```ts
 const config = createBuilderConfig({
-  builtins: true,
-  components: { Callout: calloutDefinition },
-  fields: { icon: { component: IconField } }
+	builtins: true,
+	components: { Callout: calloutDefinition },
+	fields: { icon: { component: IconField } }
 });
 ```
 
@@ -692,12 +718,14 @@ Smoke browser manually at root route; verify no console errors.
 ## Task 12: End-to-end tests
 
 **Files:**
+
 - Create: `tests/e2e/editor.spec.ts`
 - Modify: `playwright.config.ts`
 
 **Step 1: Write failing Playwright tests**
 
 Scenarios:
+
 1. click-to-insert Heading, edit text, undo, redo
 2. drag/reorder root nodes
 3. move node into Section slot
@@ -735,6 +763,7 @@ Expected: all Chromium scenarios PASS.
 ## Task 13: Package smoke, documentation, and release readiness
 
 **Files:**
+
 - Modify: `README.md`
 - Create: `LICENSE`
 - Create: `tests/package-smoke/package.json`
@@ -745,6 +774,7 @@ Expected: all Chromium scenarios PASS.
 **Step 1: Write package smoke script before packaging fixes**
 
 Script must:
+
 - run `bun pm pack` or `npm pack`
 - install tarball into temporary fixture
 - import root API
@@ -765,6 +795,7 @@ Expected: FAIL until metadata/export gaps fixed.
 **Step 3: Complete package metadata**
 
 Add:
+
 - description
 - MIT license
 - repository URL `git+ssh://git@github.com/igun997/svelte-page-builder.git`
@@ -773,6 +804,7 @@ Add:
 - public publish config if intended
 
 README sections:
+
 - install
 - import CSS
 - quick start
@@ -841,6 +873,7 @@ Run `code_intelligence_analyze_changes` over changed public API, type, renderer,
 **Step 6: Review against approved design**
 
 Confirm:
+
 - built-ins work without config boilerplate
 - external projects can add components and fields
 - explicit overrides work; accidental collisions fail

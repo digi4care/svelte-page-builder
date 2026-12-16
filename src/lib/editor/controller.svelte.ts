@@ -62,7 +62,9 @@ export class EditorController {
 		const initialDocument = $state.snapshot(options.value);
 		const validation = validateDocument(initialDocument, options.config);
 		if (!validation.ok) {
-			throw new Error(`Initial document is invalid: ${validation.issues.map((item) => item.message).join(' ')}`);
+			throw new Error(
+				`Initial document is invalid: ${validation.issues.map((item) => item.message).join(' ')}`
+			);
 		}
 		this.document = $state(structuredClone(validation.document));
 		this.#history = new HistoryManager(validation.document, options.historyLimit);
@@ -74,13 +76,13 @@ export class EditorController {
 	}
 
 	get canUndo(): boolean {
-		this.#historyTick;
-		return this.#history.canUndo;
+		// Read reactive tick so undo/redo availability updates after history mutations.
+		return this.#historyTick >= 0 && this.#history.canUndo;
 	}
 
 	get canRedo(): boolean {
-		this.#historyTick;
-		return this.#history.canRedo;
+		// Read reactive tick so undo/redo availability updates after history mutations.
+		return this.#historyTick >= 0 && this.#history.canRedo;
 	}
 
 	select(id: string | null): void {
@@ -141,7 +143,10 @@ export class EditorController {
 		if (this.readonly) return false;
 		const validation = validateDocument(document, this.config);
 		if (!validation.ok) {
-			this.#report({ code: 'invalid-document', message: validation.issues.map((item) => item.message).join(' ') });
+			this.#report({
+				code: 'invalid-document',
+				message: validation.issues.map((item) => item.message).join(' ')
+			});
 			return false;
 		}
 		return this.#commit(validation.document);
@@ -155,7 +160,10 @@ export class EditorController {
 		const snapshot = $state.snapshot(this.document);
 		const validation = validateDocument(snapshot, this.config);
 		if (!validation.ok) {
-			this.#report({ code: 'invalid-document', message: validation.issues.map((item) => item.message).join(' ') });
+			this.#report({
+				code: 'invalid-document',
+				message: validation.issues.map((item) => item.message).join(' ')
+			});
 			return false;
 		}
 		const warnings = scanComponents(validation.document, this.config);
@@ -170,7 +178,10 @@ export class EditorController {
 			await this.#onsave?.({ document: validation.document, status, warnings });
 			return true;
 		} catch (error) {
-			this.#report({ code: 'save-failed', message: error instanceof Error ? error.message : 'Saving failed.' });
+			this.#report({
+				code: 'save-failed',
+				message: error instanceof Error ? error.message : 'Saving failed.'
+			});
 			return false;
 		}
 	}
@@ -179,14 +190,20 @@ export class EditorController {
 		const snapshot = $state.snapshot(this.document);
 		const validation = validateDocument(snapshot, this.config);
 		if (!validation.ok) {
-			this.#report({ code: 'invalid-document', message: validation.issues.map((item) => item.message).join(' ') });
+			this.#report({
+				code: 'invalid-document',
+				message: validation.issues.map((item) => item.message).join(' ')
+			});
 			return false;
 		}
 		try {
 			await this.#onpublish?.(validation.document);
 			return true;
 		} catch (error) {
-			this.#report({ code: 'publish-failed', message: error instanceof Error ? error.message : 'Publishing failed.' });
+			this.#report({
+				code: 'publish-failed',
+				message: error instanceof Error ? error.message : 'Publishing failed.'
+			});
 			return false;
 		}
 	}
@@ -211,7 +228,11 @@ export class EditorController {
 		this.#commit(validation.document);
 		if (result.selectedId) this.selectedId = result.selectedId;
 		this.#repairSelection();
-		return { ok: true, document: $state.snapshot(this.document), selectedId: this.selectedId ?? undefined };
+		return {
+			ok: true,
+			document: $state.snapshot(this.document),
+			selectedId: this.selectedId ?? undefined
+		};
 	}
 
 	#commit(document: BuilderDocument): boolean {

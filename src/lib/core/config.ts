@@ -22,7 +22,9 @@ function assertNoUnexpectedOverrides(
 	const allowedSet = new Set(allowed);
 	for (const key of Object.keys(extension)) {
 		if (key in base && !allowedSet.has(key)) {
-			throw new BuilderConfigError(`${kind} "${key}" is already registered. Allow it explicitly to override.`);
+			throw new BuilderConfigError(
+				`${kind} "${key}" is already registered. Allow it explicitly to override.`
+			);
 		}
 	}
 }

@@ -1,5 +1,5 @@
 import { collectQueryKeys, resolveQueries } from 'svelte-page-builder';
-import { landingConfig, landingDocument } from '$lib/landing.js';
+import { landingConfig, landingDocument } from '#lib/landing.js';
 import type { PageServerLoad } from './$types';
 
 /**

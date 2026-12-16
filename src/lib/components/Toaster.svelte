@@ -1,8 +1,8 @@
 <script lang="ts">
 	export interface Toast {
-	id: string;
-	message: string;
-	kind?: 'success' | 'error' | 'info';
+		id: string;
+		message: string;
+		kind?: 'success' | 'error' | 'info';
 	}
 
 	interface Props {

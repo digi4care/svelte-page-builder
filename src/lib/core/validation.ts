@@ -43,7 +43,13 @@ function validateNode(
 	if (typeof value.type !== 'string' || value.type.length === 0) {
 		issue(issues, [...path, 'type'], 'invalid-type', 'Node type must be a non-empty string.');
 	} else if (!config.components[value.type]) {
-		issue(issues, [...path, 'type'], 'unknown-component', `Component "${value.type}" is not registered.`, 'warning');
+		issue(
+			issues,
+			[...path, 'type'],
+			'unknown-component',
+			`Component "${value.type}" is not registered.`,
+			'warning'
+		);
 	}
 	if (!isRecord(value.props)) {
 		issue(issues, [...path, 'props'], 'invalid-props', 'Node props must be an object.');
@@ -51,7 +57,11 @@ function validateNode(
 
 	const nodeType = typeof value.type === 'string' ? value.type : '';
 	if (parentType !== null && nodeType && config.components[nodeType]) {
-		const allowed = canInsertIntoSlot(config, nodeType, { parentType, slot: slotName, count: siblingCount - 1 });
+		const allowed = canInsertIntoSlot(config, nodeType, {
+			parentType,
+			slot: slotName,
+			count: siblingCount - 1
+		});
 		if (!allowed.ok) issue(issues, path, allowed.error.code, allowed.error.message);
 	}
 
@@ -69,17 +79,41 @@ function validateNode(
 				continue;
 			}
 			if (!definition?.slots?.[name]) {
-				issue(issues, slotPath, 'slot-not-found', `Slot "${name}" is not declared by "${nodeType}".`);
+				issue(
+					issues,
+					slotPath,
+					'slot-not-found',
+					`Slot "${name}" is not declared by "${nodeType}".`
+				);
 			}
 			const slot = definition?.slots?.[name];
 			if (slot?.min !== undefined && children.length < slot.min) {
-				issue(issues, slotPath, 'slot-min', `Slot "${name}" requires at least ${slot.min} component(s).`);
+				issue(
+					issues,
+					slotPath,
+					'slot-min',
+					`Slot "${name}" requires at least ${slot.min} component(s).`
+				);
 			}
 			if (slot?.max !== undefined && children.length > slot.max) {
-				issue(issues, slotPath, 'slot-full', `Slot "${name}" accepts at most ${slot.max} component(s).`);
+				issue(
+					issues,
+					slotPath,
+					'slot-full',
+					`Slot "${name}" accepts at most ${slot.max} component(s).`
+				);
 			}
 			children.forEach((child, index) =>
-				validateNode(child, [...slotPath, index], config, ids, issues, nodeType, name, children.length)
+				validateNode(
+					child,
+					[...slotPath, index],
+					config,
+					ids,
+					issues,
+					nodeType,
+					name,
+					children.length
+				)
 			);
 		}
 	}
@@ -102,7 +136,11 @@ export function validateDocument(input: unknown, config: BuilderConfig): Validat
 	}
 
 	const ids = new Set<string>();
-	root.forEach((node, index) => validateNode(node, ['root', index], config, ids, issues, null, 'root', root.length));
+	root.forEach((node, index) =>
+		validateNode(node, ['root', index], config, ids, issues, null, 'root', root.length)
+	);
 	const hasErrors = issues.some((entry) => entry.severity === 'error');
-	return hasErrors ? { ok: false, issues } : { ok: true, document: input as unknown as BuilderDocument, issues };
+	return hasErrors
+		? { ok: false, issues }
+		: { ok: true, document: input as unknown as BuilderDocument, issues };
 }

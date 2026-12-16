@@ -1,8 +1,10 @@
-import { expect, it } from 'vitest';
+import { expect, it } from 'vite-plus/test';
 import { SPACING_KEYS, spacingFields, spacingStyle } from './spacing.js';
 
 it('builds style string from reserved spacing props', () => {
-	expect(spacingStyle({ margin: '1rem', padding: '8px 12px', gap: '4px' })).toBe('margin:1rem;padding:8px 12px;gap:4px');
+	expect(spacingStyle({ margin: '1rem', padding: '8px 12px', gap: '4px' })).toBe(
+		'margin:1rem;padding:8px 12px;gap:4px'
+	);
 });
 
 it('ignores empty or non-string spacing values', () => {

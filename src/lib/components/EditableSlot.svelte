@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { DndDraggable, DndDroppable, sortable } from '@horuse/svelte-dnd';
-	import Plus from 'lucide-svelte/icons/plus';
+	import Plus from '@lucide/svelte/icons/plus';
 	import type { BuilderConfig, BuilderNode } from '../types.js';
 	import type { EditorController } from '../editor/controller.svelte.js';
 	import { getEditorContext } from '../editor/context.js';
@@ -30,7 +30,9 @@
 		}
 		return null;
 	}
-	const slotDef = $derived(editor.config.components[findType(editor.document.root) ?? '']?.slots?.[slot]);
+	const slotDef = $derived(
+		editor.config.components[findType(editor.document.root) ?? '']?.slots?.[slot]
+	);
 
 	const allowed = $derived.by(() => {
 		const accepts = slotDef?.accepts;
@@ -53,13 +55,25 @@
 		{/if}
 		{#each nodes as node, index (node.id)}
 			<DndDraggable id={node.id} position={index}>
-				<EditableNode {node} {config} selected={editor.selectedId === node.id} onselect={(id) => editor.select(id)} />
+				<EditableNode
+					{node}
+					{config}
+					selected={editor.selectedId === node.id}
+					onselect={(id) => editor.select(id)}
+				/>
 			</DndDraggable>
 		{/each}
 	</DndDroppable>
 	{#if !editor.readonly}
 		<div class="spb-slot-add">
-			<button type="button" class="spb-slot-add-btn" aria-label={`Add to ${slot}`} onclick={() => (open = !open)}><Plus size={14} /> Add block</button>
+			<button
+				type="button"
+				class="spb-slot-add-btn"
+				aria-label={`Add to ${slot}`}
+				onclick={() => (open = !open)}
+			>
+				<Plus size={14} /> Add block
+			</button>
 			{#if open}
 				<div class="spb-slot-menu" role="menu">
 					{#each allowed as [type, def] (type)}

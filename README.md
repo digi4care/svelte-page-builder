@@ -23,10 +23,10 @@ Drag-and-drop uses [`@horuse/svelte-dnd`](https://www.npmjs.com/package/@horuse/
 
 ## Two entry points
 
-| Import | Use for | Environment |
-| --- | --- | --- |
-| `svelte-page-builder` | The Studio editor + config/types/commands | Client (editor is interactive) |
-| `svelte-page-builder/runtime` | Rendering a saved document | SSR / SSG / CSR |
+| Import                        | Use for                                   | Environment                    |
+| ----------------------------- | ----------------------------------------- | ------------------------------ |
+| `svelte-page-builder`         | The Studio editor + config/types/commands | Client (editor is interactive) |
+| `svelte-page-builder/runtime` | Rendering a saved document                | SSR / SSG / CSR                |
 
 Import the editor only in client code. Import `/runtime` on the server to render published pages without pulling in editor/DnD code.
 
@@ -124,7 +124,8 @@ Components receive their props plus a `builder` context. Render named slots with
 ```svelte
 <script lang="ts">
 	import type { BuilderRenderContext } from 'svelte-page-builder';
-	let { plan, price, builder }: { plan: string; price: number; builder?: BuilderRenderContext } = $props();
+	let { plan, price, builder }: { plan: string; price: number; builder?: BuilderRenderContext } =
+		$props();
 	const Slot = $derived(builder?.Slot);
 </script>
 
@@ -214,7 +215,13 @@ All drops are re-validated by the core tree commands — the drag layer never by
 The editor state is an `EditorController` (from `createEditor`). Tree commands are also exported as pure functions for headless use:
 
 ```ts
-import { insertNode, moveNode, deleteNode, updateNodeProps, duplicateNode } from 'svelte-page-builder';
+import {
+	insertNode,
+	moveNode,
+	deleteNode,
+	updateNodeProps,
+	duplicateNode
+} from 'svelte-page-builder';
 ```
 
 Each returns a `CommandResult` with either the next document or a `BuilderCommandError`.
@@ -229,8 +236,8 @@ interface BuilderDocument {
 
 interface BuilderNode {
 	id: string;
-	type: string;                       // a registered component key
-	props: Record<string, unknown>;     // includes reserved margin/padding/gap
+	type: string; // a registered component key
+	props: Record<string, unknown>; // includes reserved margin/padding/gap
 	slots?: Record<string, BuilderNode[]>;
 }
 ```

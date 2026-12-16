@@ -8,11 +8,7 @@ export { default as BuilderSlot } from './runtime/BuilderSlot.svelte';
 import './styles.css';
 export { default as PageRenderer } from './runtime/PageRenderer.svelte';
 export { builtInComponents } from './builtins/index.js';
-export {
-	BuilderConfigError,
-	createBuilderConfig,
-	mergeBuilderConfig
-} from './core/config.js';
+export { BuilderConfigError, createBuilderConfig, mergeBuilderConfig } from './core/config.js';
 export { canInsertIntoSlot } from './core/slot-rules.js';
 export { collectQueryKeys, resolveQueries } from './core/queries.js';
 export { scanComponents } from './core/component-scan.js';
@@ -27,8 +23,19 @@ export {
 	moveNode,
 	updateNodeProps
 } from './core/tree.js';
-export type { BuilderCommandError, CommandResult, NodeDestination, NodeLocation } from './core/tree.js';
-export type { BuilderViewport, CreateEditorOptions, EditorError, DocumentStatus, SavePayload } from './editor/controller.svelte.js';
+export type {
+	BuilderCommandError,
+	CommandResult,
+	NodeDestination,
+	NodeLocation
+} from './core/tree.js';
+export type {
+	BuilderViewport,
+	CreateEditorOptions,
+	EditorError,
+	DocumentStatus,
+	SavePayload
+} from './editor/controller.svelte.js';
 export type { SlotRuleError, SlotRuleResult, SlotTarget } from './core/slot-rules.js';
 export type { ValidationResult } from './core/validation.js';
 export type * from './types.js';

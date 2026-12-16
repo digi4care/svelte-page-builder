@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { createBuilderConfig } from './config.js';
 import { collectQueryKeys, resolveQueries } from './queries.js';
 import type { BuilderDocument, ComponentDefinition } from '../types.js';
@@ -54,7 +54,14 @@ describe('query binding', () => {
 
 	it('captures loader errors per key without throwing', async () => {
 		const failing = createBuilderConfig({
-			queries: { boom: { label: 'Boom', load: async () => { throw new Error('nope'); } } }
+			queries: {
+				boom: {
+					label: 'Boom',
+					load: async () => {
+						throw new Error('nope');
+					}
+				}
+			}
 		});
 		const data = await resolveQueries(failing, new Set(['boom']));
 		expect(data.boom).toBeInstanceOf(Error);

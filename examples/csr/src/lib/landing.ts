@@ -27,8 +27,16 @@ export const landingDocument: BuilderDocument = {
 			props: { tone: 'dark', padding: '4rem 2rem', background: '#0f172a' },
 			slots: {
 				content: [
-					{ id: 'hero-title', type: 'Heading', props: { text: 'Build pages, not boilerplate', level: 1 } },
-					{ id: 'hero-sub', type: 'Text', props: { text: 'A Svelte-native page builder with an isomorphic runtime.' } },
+					{
+						id: 'hero-title',
+						type: 'Heading',
+						props: { text: 'Build pages, not boilerplate', level: 1 }
+					},
+					{
+						id: 'hero-sub',
+						type: 'Text',
+						props: { text: 'A Svelte-native page builder with an isomorphic runtime.' }
+					},
 					{ id: 'hero-cta', type: 'Button', props: { text: 'Get started', href: '#start' } }
 				]
 			}
@@ -44,7 +52,11 @@ export const landingDocument: BuilderDocument = {
 				],
 				column2: [
 					{ id: 'f2-h', type: 'Heading', props: { text: 'Isomorphic', level: 3 } },
-					{ id: 'f2-t', type: 'Text', props: { text: 'Render under SSR, SSG, or CSR from one document.' } }
+					{
+						id: 'f2-t',
+						type: 'Text',
+						props: { text: 'Render under SSR, SSG, or CSR from one document.' }
+					}
 				],
 				column3: [
 					{ id: 'f3-h', type: 'Heading', props: { text: 'Stateless', level: 3 } },
