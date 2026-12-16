@@ -1,0 +1,21 @@
+FROM mcr.microsoft.com/playwright:v1.66.0-noble
+
+# Install Bun (project standard package manager) without touching host.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl unzip ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && curl -fsSL https://bun.sh/install | bash -s bun-v1.4.5
+
+ENV BUN_INSTALL="/root/.bun"
+ENV PATH="${BUN_INSTALL}/bin:${PATH}"
+
+WORKDIR /app
+
+# Install dependencies first for layer caching.
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+
+# Copy the rest of the project.
+COPY . .
+
+ENV CI=1
