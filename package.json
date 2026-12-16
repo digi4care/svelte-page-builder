@@ -44,6 +44,7 @@
 	"type": "module",
 	"packageManager": "bun@1.4.5",
 	"workspaces": {
+		"packages": [],
 		"catalog": {
 			"vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000",
 			"vite-plus": "1.11.0"
