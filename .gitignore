@@ -29,3 +29,5 @@ examples/*/.svelte-kit
 examples/*/build
 examples/*/dist
 examples/*/package-lock.json
+.vitest/
+test-results/
