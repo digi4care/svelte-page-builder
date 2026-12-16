@@ -41,6 +41,9 @@ jobs:
         run: bun run prepack
 
       - name: End-to-end tests
+        # CI runners are ephemeral and scripts/run-e2e.ts removes the container in finally; skip Ryuk sidecar.
+        env:
+          TESTCONTAINERS_RYUK_DISABLED: 'true'
         run: bun run test:e2e
 
       - name: Install CSR example dependencies
