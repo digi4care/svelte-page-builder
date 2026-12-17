@@ -67,3 +67,26 @@ describe('query binding', () => {
 		expect(data.boom).toBeInstanceOf(Error);
 	});
 });
+
+describe('query binding edge cases', () => {
+	it('collects keys from unknown components only when fields exist', () => {
+		const doc: BuilderDocument = {
+			version: 1,
+			root: [{ id: 'x', type: 'Missing', props: { source: 'products' } }]
+		};
+		expect([...collectQueryKeys(doc, config)]).toEqual([]);
+	});
+
+	it('ignores empty query values', () => {
+		const doc: BuilderDocument = {
+			version: 1,
+			root: [{ id: 'a', type: 'ProductList', props: { source: '' } }]
+		};
+		expect([...collectQueryKeys(doc, config)]).toEqual([]);
+	});
+
+	it('returns undefined for unknown query keys', async () => {
+		const data = await resolveQueries(config, new Set(['nope']));
+		expect(data).toEqual({ nope: undefined });
+	});
+});

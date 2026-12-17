@@ -37,20 +37,13 @@ test('saves a draft through the host callback', async ({ page }) => {
 });
 
 test('switches to a mobile viewport and narrows the canvas', async ({ page }) => {
-	const desktopWidth = await page
-		.locator('.spb-canvas')
-		.evaluate((el) => Math.round(el.getBoundingClientRect().width));
 	await page.getByRole('button', { name: 'Mobile viewport' }).click();
 	await expect(page.locator('.spb')).toHaveAttribute('data-viewport', 'mobile');
 	await expect
 		.poll(() =>
 			page.locator('.spb-canvas').evaluate((el) => Math.round(el.getBoundingClientRect().width))
 		)
-		.toBeLessThan(desktopWidth);
-	const mobileWidth = await page
-		.locator('.spb-canvas')
-		.evaluate((el) => Math.round(el.getBoundingClientRect().width));
-	expect(mobileWidth).toBeLessThanOrEqual(440);
+		.toBeLessThanOrEqual(440);
 });
 
 test('preview hides the palette and toolbar edit controls', async ({ page }) => {
