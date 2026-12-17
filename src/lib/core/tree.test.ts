@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import type { BuilderDocument, BuilderNode } from '../types.js';
 import {
 	deleteNode,
@@ -51,7 +51,11 @@ describe('immutable tree commands', () => {
 	});
 
 	it('inserts into a named slot', () => {
-		const result = insertNode(document, leaf('new'), { parentId: 'section', slot: 'content', index: 1 });
+		const result = insertNode(document, leaf('new'), {
+			parentId: 'section',
+			slot: 'content',
+			index: 1
+		});
 		expect(result.ok).toBe(true);
 		if (!result.ok) return;
 		expect(result.document.root[0].slots?.content.map((node) => node.id)).toEqual([
@@ -91,10 +95,7 @@ describe('immutable tree commands', () => {
 	it('moves nodes across slots', () => {
 		const target: BuilderDocument = {
 			...document,
-			root: [
-				...document.root,
-				{ id: 'target', type: 'Section', props: {}, slots: { content: [] } }
-			]
+			root: [...document.root, { id: 'target', type: 'Section', props: {}, slots: { content: [] } }]
 		};
 		const result = moveNode(target, 'first', { parentId: 'target', slot: 'content', index: 0 });
 		expect(result.ok).toBe(true);
@@ -134,11 +135,15 @@ describe('immutable tree commands', () => {
 	});
 
 	it('rejects duplicate IDs and unknown destinations', () => {
-		expect(insertNode(document, leaf('first'), { parentId: null, slot: 'root', index: 0 })).toMatchObject({
+		expect(
+			insertNode(document, leaf('first'), { parentId: null, slot: 'root', index: 0 })
+		).toMatchObject({
 			ok: false,
 			error: { code: 'duplicate-id' }
 		});
-		expect(insertNode(document, leaf('new'), { parentId: 'missing', slot: 'content', index: 0 })).toMatchObject({
+		expect(
+			insertNode(document, leaf('new'), { parentId: 'missing', slot: 'content', index: 0 })
+		).toMatchObject({
 			ok: false,
 			error: { code: 'destination-not-found' }
 		});

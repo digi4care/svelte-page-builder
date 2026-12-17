@@ -23,12 +23,12 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.5
 
       - name: Setup Node (npm registry auth)
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22.22.1
           registry-url: 'https://registry.npmjs.org'
 
       - name: Install dependencies

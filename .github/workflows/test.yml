@@ -1,8 +1,10 @@
 name: Test
 
-# Run only when code lands on main (i.e. after a PR merge or direct push to main).
+# Run on pull requests and when code lands on main.
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
 
 concurrency:
@@ -16,10 +18,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.1'
+
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.5
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -33,8 +40,24 @@ jobs:
       - name: Package build + publint
         run: bun run prepack
 
-      - name: Install Playwright browsers
-        run: bunx playwright install --with-deps chromium
-
       - name: End-to-end tests
+        # CI runners are ephemeral and scripts/run-e2e.ts removes the container in finally; skip Ryuk sidecar.
+        env:
+          TESTCONTAINERS_RYUK_DISABLED: 'true'
         run: bun run test:e2e
+
+      - name: Install CSR example dependencies
+        working-directory: examples/csr
+        run: bun install --frozen-lockfile
+
+      - name: Build CSR example
+        working-directory: examples/csr
+        run: bun run build
+
+      - name: Install SSR example dependencies
+        working-directory: examples/ssr
+        run: bun install --frozen-lockfile
+
+      - name: Build SSR example
+        working-directory: examples/ssr
+        run: bun run build

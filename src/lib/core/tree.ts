@@ -71,7 +71,7 @@ export function findNodeLocation(document: BuilderDocument, id: string): NodeLoc
 	return findLocationIn(document.root, id, null, 'root');
 }
 
-export function nodeContainsId(node: BuilderNode, id: string): boolean {
+function nodeContainsId(node: BuilderNode, id: string): boolean {
 	if (node.id === id) return true;
 	return Object.values(node.slots ?? {}).some((children) =>
 		children.some((child) => nodeContainsId(child, id))
@@ -261,6 +261,7 @@ export function moveNode(
 	if (!removed) return commandError('node-not-found', `Node "${id}" was not found.`);
 
 	const sameList = source.parentId === destination.parentId && source.slot === destination.slot;
-	const adjustedIndex = sameList && source.index < destination.index ? destination.index - 1 : destination.index;
+	const adjustedIndex =
+		sameList && source.index < destination.index ? destination.index - 1 : destination.index;
 	return insertNode(removed.document, removed.node, { ...destination, index: adjustedIndex });
 }

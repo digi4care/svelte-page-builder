@@ -2,4 +2,4 @@
 	let { src, alt = '' }: { src: string; alt?: string } = $props();
 </script>
 
-<img src={src} {alt} />
+<img {src} {alt} />

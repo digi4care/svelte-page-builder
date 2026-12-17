@@ -17,10 +17,10 @@ Import the stylesheet once in your app: `import 'svelte-page-builder/styles.css'
 
 Two entry points:
 
-| Import | Use for | Environment |
-| --- | --- | --- |
-| `svelte-page-builder` | Studio editor, config, types, tree commands | Client |
-| `svelte-page-builder/runtime` | Rendering a saved document | SSR / SSG / CSR |
+| Import                        | Use for                                     | Environment     |
+| ----------------------------- | ------------------------------------------- | --------------- |
+| `svelte-page-builder`         | Studio editor, config, types, tree commands | Client          |
+| `svelte-page-builder/runtime` | Rendering a saved document                  | SSR / SSG / CSR |
 
 Import the editor only in client code. Import `/runtime` on the server to render published pages without the editor/DnD bundle.
 
@@ -28,12 +28,19 @@ Import the editor only in client code. Import `/runtime` on the server to render
 
 ```svelte
 <script lang="ts">
-  import { PageBuilder, createBuilderConfig, builtInComponents, type SavePayload } from 'svelte-page-builder';
+	import {
+		PageBuilder,
+		createBuilderConfig,
+		builtInComponents,
+		type SavePayload
+	} from 'svelte-page-builder';
 
-  const config = createBuilderConfig({ components: { ...builtInComponents } });
-  let document = $state({ version: 1 as const, root: [] });
+	const config = createBuilderConfig({ components: { ...builtInComponents } });
+	let document = $state({ version: 1 as const, root: [] });
 
-  function onsave(p: SavePayload) { /* p.document, p.status, p.warnings */ }
+	function onsave(p: SavePayload) {
+		/* p.document, p.status, p.warnings */
+	}
 </script>
 
 <PageBuilder {config} value={document} onchange={(d) => (document = d)} {onsave} />
@@ -43,8 +50,8 @@ Render the saved document (works server-side):
 
 ```svelte
 <script lang="ts">
-  import { PageRenderer } from 'svelte-page-builder/runtime';
-  let { config, document } = $props();
+	import { PageRenderer } from 'svelte-page-builder/runtime';
+	let { config, document } = $props();
 </script>
 
 <PageRenderer {config} {document} />
@@ -53,12 +60,15 @@ Render the saved document (works server-side):
 ## Document schema
 
 ```ts
-interface BuilderDocument { version: 1; root: BuilderNode[]; }
+interface BuilderDocument {
+	version: 1;
+	root: BuilderNode[];
+}
 interface BuilderNode {
-  id: string;
-  type: string;                    // registered component key
-  props: Record<string, unknown>;  // includes reserved margin/padding/gap
-  slots?: Record<string, BuilderNode[]>;
+	id: string;
+	type: string; // registered component key
+	props: Record<string, unknown>; // includes reserved margin/padding/gap
+	slots?: Record<string, BuilderNode[]>;
 }
 ```
 
@@ -77,17 +87,17 @@ Draft/published status lives in your storage and in `SavePayload` — never insi
 
 ```ts
 createBuilderConfig({
-  components: {
-    ...builtInComponents,
-    PricingCard: {
-      label: 'Pricing card',
-      category: 'Content',       // groups in palette
-      component: PricingCard,    // any Svelte component
-      defaultProps: { plan: 'Pro', price: 29 },
-      fields: { plan: { type: 'text' }, price: { type: 'number' } },
-      slots: { features: { label: 'Features', accepts: ['Text', 'Button'] } }
-    }
-  }
+	components: {
+		...builtInComponents,
+		PricingCard: {
+			label: 'Pricing card',
+			category: 'Content', // groups in palette
+			component: PricingCard, // any Svelte component
+			defaultProps: { plan: 'Pro', price: 29 },
+			fields: { plan: { type: 'text' }, price: { type: 'number' } },
+			slots: { features: { label: 'Features', accepts: ['Text', 'Button'] } }
+		}
+	}
 });
 ```
 
@@ -95,10 +105,11 @@ Components receive their props plus a `builder` context. Render named slots with
 
 ```svelte
 <script lang="ts">
-  import type { BuilderRenderContext } from 'svelte-page-builder';
-  let { plan, builder }: { plan: string; builder?: BuilderRenderContext } = $props();
-  const Slot = $derived(builder?.Slot);
+	import type { BuilderRenderContext } from 'svelte-page-builder';
+	let { plan, builder }: { plan: string; builder?: BuilderRenderContext } = $props();
+	const Slot = $derived(builder?.Slot);
 </script>
+
 {#if Slot}<Slot name="features" />{/if}
 ```
 
@@ -108,8 +119,8 @@ Built-in field types: `text`, `textarea`, `number`, `boolean`, `select`, `radio`
 
 ```ts
 createBuilderConfig({
-  fields: { 'custom:icon': { component: IconField } },
-  components: { Badge: { /* ... */ fields: { icon: { type: 'custom:icon' } } } }
+	fields: { 'custom:icon': { component: IconField } },
+	components: { Badge: { /* ... */ fields: { icon: { type: 'custom:icon' } } } }
 });
 ```
 
@@ -121,16 +132,17 @@ Bind components to premade async data sources. Declare `queries` in the config a
 
 ```ts
 createBuilderConfig({
-  queries: {
-    products: { label: 'Products', load: async () => fetch('/api/products').then((r) => r.json()) }
-  },
-  components: {
-    ProductList: {
-      label: 'Product list', component: ProductList,
-      defaultProps: { source: '' },
-      fields: { source: { type: 'query', label: 'Data source' } }
-    }
-  }
+	queries: {
+		products: { label: 'Products', load: async () => fetch('/api/products').then((r) => r.json()) }
+	},
+	components: {
+		ProductList: {
+			label: 'Product list',
+			component: ProductList,
+			defaultProps: { source: '' },
+			fields: { source: { type: 'query', label: 'Data source' } }
+		}
+	}
 });
 ```
 
@@ -150,6 +162,7 @@ The bound component reads its data from `builder.data`. Resolve on the server fo
 ## Save & publish
 
 `onsave({ document, status, warnings })` is the single save mechanism.
+
 - **Save draft** → `status: 'draft'`. **Publish** → `status: 'published'`.
 - Publish is blocked when the document references components missing from the config (`warnings` with `code: 'unavailable-components'`). Override with `<PageBuilder allowPublishWithWarnings />`.
 

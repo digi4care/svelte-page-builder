@@ -127,7 +127,8 @@ export interface CustomFieldProps<Value = unknown> {
 }
 
 export interface CustomFieldDefinition {
-	component: Component<any>;
+	/** Dynamic registry boundary; value typing is provided by CustomFieldProps. */
+	component: Component<never>;
 }
 
 export interface QueryDefinition<Data = unknown> {
@@ -139,11 +140,9 @@ export interface QueryDefinition<Data = unknown> {
 
 export type QueryData = Record<string, unknown>;
 
-export interface ComponentDefinition<
-	Props extends BuilderProps = BuilderProps
-> {
+export interface ComponentDefinition<Props extends BuilderProps = BuilderProps> {
 	/** Dynamic registry boundary; field/default props retain consumer-facing typing. */
-	component: Component<any>;
+	component: Component<never>;
 	label: string;
 	category?: string;
 	description?: string;

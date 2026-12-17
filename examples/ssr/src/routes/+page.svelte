@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { PageRenderer } from 'svelte-page-builder/runtime';
-	import { landingConfig } from '$lib/landing.js';
+	import { landingConfig } from '#lib/landing.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

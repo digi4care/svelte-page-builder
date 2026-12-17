@@ -15,6 +15,7 @@ export function setNodeRenderContext(context: NodeRenderContext): void {
 
 export function getNodeRenderContext(): NodeRenderContext {
 	const context = getContext<NodeRenderContext>(nodeRenderContextKey);
-	if (!context) throw new Error('BuilderSlot must be rendered inside a registered builder component.');
+	if (!context)
+		throw new Error('BuilderSlot must be rendered inside a registered builder component.');
 	return context;
 }

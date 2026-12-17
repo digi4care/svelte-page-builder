@@ -5,5 +5,9 @@
 <p class="spb-text">{text}</p>
 
 <style>
-	.spb-text { margin: 0; line-height: 1.6; color: inherit; }
+	.spb-text {
+		margin: 0;
+		line-height: 1.6;
+		color: inherit;
+	}
 </style>

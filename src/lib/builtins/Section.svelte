@@ -16,7 +16,9 @@
 	const style = $derived(
 		[
 			background ? `background-color:${background}` : '',
-			backgroundImage ? `background-image:url(${backgroundImage});background-size:cover;background-position:center` : ''
+			backgroundImage
+				? `background-image:url(${backgroundImage});background-size:cover;background-position:center`
+				: ''
 		]
 			.filter(Boolean)
 			.join(';')

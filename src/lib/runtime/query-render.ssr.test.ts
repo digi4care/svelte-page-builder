@@ -1,5 +1,5 @@
 import { render } from 'svelte/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import { createBuilderConfig } from '../core/config.js';
 import { collectQueryKeys, resolveQueries } from '../core/queries.js';
 import ProductList from './__fixtures__/ProductList.svelte';

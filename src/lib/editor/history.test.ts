@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 import type { BuilderDocument } from '../types.js';
 import { HistoryManager } from './history.js';
 

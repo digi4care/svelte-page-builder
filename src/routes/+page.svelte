@@ -1,12 +1,24 @@
 <script lang="ts">
-	import { PageBuilder, PageRenderer, collectQueryKeys, resolveQueries, type BuilderDocument, type QueryData, type SavePayload } from '$lib/index.js';
+	import {
+		PageBuilder,
+		PageRenderer,
+		collectQueryKeys,
+		resolveQueries,
+		type BuilderDocument,
+		type QueryData,
+		type SavePayload
+	} from '#lib/index.js';
 	import { config } from './playground/config.js';
 
 	let document = $state<BuilderDocument>({
 		version: 1,
 		root: [
 			{ id: 'hero', type: 'Heading', props: { text: 'Svelte Page Builder', level: 1 } },
-			{ id: 'copy', type: 'Text', props: { text: 'Built-ins and your own Svelte blocks use same registry.' } },
+			{
+				id: 'copy',
+				type: 'Text',
+				props: { text: 'Built-ins and your own Svelte blocks use same registry.' }
+			},
 			{ id: 'note', type: 'Callout', props: { text: 'Consumer extension block.', tone: 'info' } }
 		]
 	});
@@ -19,7 +31,9 @@
 		resolveQueries(config, keys).then((data) => {
 			if (!cancelled) queryData = data;
 		});
-		return () => { cancelled = true; };
+		return () => {
+			cancelled = true;
+		};
 	});
 
 	async function fakeUpload(file: File): Promise<{ url: string; alt?: string }> {
@@ -37,8 +51,12 @@
 			data={queryData}
 			title="Marketing page"
 			upload={fakeUpload}
-			onchange={(next) => { document = next; }}
-			onsave={(payload) => { saved = payload; }}
+			onchange={(next) => {
+				document = next;
+			}}
+			onsave={(payload) => {
+				saved = payload;
+			}}
 		/>
 	</div>
 	<section>
@@ -46,5 +64,7 @@
 		<PageRenderer {config} {document} data={queryData} />
 	</section>
 	<pre aria-label="Document JSON">{JSON.stringify(document, null, 2)}</pre>
-	{#if saved}<p role="status">Last save: {saved.status}, {saved.warnings.length} warning(s).</p>{/if}
+	{#if saved}<p role="status">
+			Last save: {saved.status}, {saved.warnings.length} warning(s).
+		</p>{/if}
 </div>

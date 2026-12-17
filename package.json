@@ -13,19 +13,21 @@
 		"url": "https://github.com/igun997/svelte-page-builder/issues"
 	},
 	"scripts": {
-		"dev": "vite dev",
-		"build": "vite build && npm run prepack",
-		"preview": "vite preview",
-		"prepare": "svelte-kit sync || echo ''",
-		"prepack": "svelte-kit sync && svelte-package && publint",
+		"dev": "vp dev",
+		"build": "vp build && npm run prepack",
+		"preview": "vp preview",
+		"prepare": "vp config && svelte-kit sync || echo ''",
+		"prepack": "svelte-kit sync && svelte-package && publint --pack bun",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"lint": "prettier --check . && eslint .",
-		"format": "prettier --write .",
-		"test": "vitest run",
-		"test:watch": "vitest",
-		"test:e2e": "playwright test",
-		"validate": "bun run test && bun run check && bun run lint && bun run prepack"
+		"lint": "vp fmt --check . && vp lint .",
+		"format": "vp fmt .",
+		"test": "vp test run",
+		"test:watch": "vp test",
+		"test:e2e": "bun run scripts/run-e2e.ts",
+		"test:e2e:playwright": "playwright test",
+		"validate": "bun run test && bun run check && bun run lint && bun run prepack",
+		"oracle-gaps:history": "oracle-gaps --package . --source src/lib/editor/history.ts --seed 1 --config vitest.gap.config.ts"
 	},
 	"files": [
 		"dist",
@@ -40,6 +42,21 @@
 	"svelte": "./dist/index.js",
 	"types": "./dist/index.d.ts",
 	"type": "module",
+	"packageManager": "bun@1.4.5",
+	"workspaces": {
+		"packages": [],
+		"catalog": {
+			"vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000",
+			"vite-plus": "1.11.0"
+		}
+	},
+	"overrides": {
+		"vite": "catalog:"
+	},
+	"imports": {
+		"#lib": "./src/lib/index.ts",
+		"#lib/*": "./src/lib/*"
+	},
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
@@ -61,35 +78,32 @@
 		"svelte": "^5.0.0"
 	},
 	"devDependencies": {
-		"@eslint/js": "^10.0.1",
-		"@playwright/test": "1.58.2",
-		"@sveltejs/adapter-node": "^5.5.4",
-		"@sveltejs/kit": "^2.63.0",
-		"@sveltejs/package": "^2.5.8",
-		"@sveltejs/vite-plugin-svelte": "^7.1.2",
+		"@playwright/test": "1.66.0",
+		"@sveltejs/adapter-node": "^6.0.7",
+		"@sveltejs/kit": "^3.5.3",
+		"@sveltejs/package": "^3.0.3",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tailwindcss/forms": "^0.5.11",
-		"@tailwindcss/typography": "^0.5.19",
-		"@tailwindcss/vite": "^4.3.0",
-		"@testing-library/jest-dom": "6.9.1",
-		"@testing-library/svelte": "5.3.1",
-		"@testing-library/user-event": "14.6.1",
-		"@types/node": "^22",
-		"eslint": "^10.4.1",
-		"eslint-config-prettier": "^10.1.8",
-		"eslint-plugin-svelte": "^3.19.0",
-		"globals": "^17.6.0",
-		"jsdom": "29.1.0",
-		"prettier": "^3.8.3",
-		"prettier-plugin-svelte": "^4.1.0",
-		"prettier-plugin-tailwindcss": "^0.8.0",
-		"publint": "^0.3.21",
-		"svelte": "^5.56.1",
-		"svelte-check": "^4.6.0",
-		"tailwindcss": "^4.3.0",
+		"@tailwindcss/typography": "^0.5.20",
+		"@tailwindcss/vite": "^4.3.5",
+		"@tanstack/oracles": "^0.0.7",
+		"@testing-library/jest-dom": "8.0.0",
+		"@testing-library/svelte": "5.4.2",
+		"@testing-library/user-event": "14.6.15",
+		"@types/node": "^26",
+		"eslint-plugin-svelte": "^3.24.1",
+		"fallow": "^3.58.0",
+		"fast-check": "^4.11.0",
+		"globals": "^17.15.0",
+		"jsdom": "31.3.0",
+		"publint": "^0.3.25",
+		"svelte": "^5.61.1",
+		"svelte-check": "^4.8.1",
+		"tailwindcss": "^4.3.5",
+		"testcontainers": "12.2.3",
 		"typescript": "^6.0.3",
-		"typescript-eslint": "^8.60.1",
-		"vite": "^8.0.16",
-		"vitest": "4.1.5"
+		"vite": "catalog:",
+		"vite-plus": "catalog:"
 	},
 	"keywords": [
 		"svelte",
@@ -104,7 +118,7 @@
 		"sveltekit"
 	],
 	"dependencies": {
-		"@horuse/svelte-dnd": "1.0.1",
-		"lucide-svelte": "1.0.1"
+		"@horuse/svelte-dnd": "1.1.0",
+		"@lucide/svelte": "1.3.0"
 	}
 }

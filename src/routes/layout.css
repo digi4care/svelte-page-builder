@@ -3,8 +3,26 @@
 @plugin '@tailwindcss/typography';
 @import '../lib/styles.css';
 
-:root { font-family: Inter, system-ui, sans-serif; color: #172033; background: #f1f5f9; }
-body { margin: 0; }
-.playground { display: grid; gap: 1.5rem; padding: 1.5rem; }
-.studio-frame { height: 40rem; }
-pre { overflow: auto; padding: 1rem; background: #172033; color: #e2e8f0; border-radius: .5rem; }
+:root {
+	font-family: Inter, system-ui, sans-serif;
+	color: #172033;
+	background: #f1f5f9;
+}
+body {
+	margin: 0;
+}
+.playground {
+	display: grid;
+	gap: 1.5rem;
+	padding: 1.5rem;
+}
+.studio-frame {
+	height: 40rem;
+}
+pre {
+	overflow: auto;
+	padding: 1rem;
+	background: #172033;
+	color: #e2e8f0;
+	border-radius: 0.5rem;
+}

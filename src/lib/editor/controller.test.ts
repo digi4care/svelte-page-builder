@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { createBuilderConfig } from '../core/config.js';
 import { createEditor } from './controller.svelte.js';
 
@@ -35,7 +35,10 @@ describe('editor controller', () => {
 
 	it('repairs selection when undo removes selected node', () => {
 		const editor = createEditor({ config, value });
-		editor.insert({ id: 'two', type: 'Text', props: { text: 'Two' } }, { parentId: null, slot: 'root', index: 1 });
+		editor.insert(
+			{ id: 'two', type: 'Text', props: { text: 'Two' } },
+			{ parentId: null, slot: 'root', index: 1 }
+		);
 		editor.select('two');
 		editor.undo();
 		expect(editor.selectedId).toBeNull();

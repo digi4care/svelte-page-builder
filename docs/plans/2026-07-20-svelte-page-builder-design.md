@@ -69,15 +69,15 @@ Editor-only dependencies must not enter production renderer path. Public exports
 
 ```ts
 export interface BuilderNode {
-  id: string;
-  type: string;
-  props: Record<string, unknown>;
-  slots?: Record<string, BuilderNode[]>;
+	id: string;
+	type: string;
+	props: Record<string, unknown>;
+	slots?: Record<string, BuilderNode[]>;
 }
 
 export interface BuilderDocument {
-  version: 1;
-  root: BuilderNode[];
+	version: 1;
+	root: BuilderNode[];
 }
 ```
 
@@ -88,23 +88,25 @@ Data model contains content only. Selection, viewport, open panels, drag state, 
 ## 5. Component registry
 
 ```ts
-export interface ComponentDefinition<Props extends Record<string, unknown> = Record<string, unknown>> {
-  component: Component<Props>;
-  label: string;
-  category?: string;
-  description?: string;
-  defaultProps: Props;
-  fields?: FieldSchema<Props>;
-  slots?: Record<string, SlotDefinition>;
-  canDelete?: boolean;
-  canDuplicate?: boolean;
-  canMove?: boolean;
+export interface ComponentDefinition<
+	Props extends Record<string, unknown> = Record<string, unknown>
+> {
+	component: Component<Props>;
+	label: string;
+	category?: string;
+	description?: string;
+	defaultProps: Props;
+	fields?: FieldSchema<Props>;
+	slots?: Record<string, SlotDefinition>;
+	canDelete?: boolean;
+	canDuplicate?: boolean;
+	canMove?: boolean;
 }
 
 export interface BuilderConfig {
-  components: Record<string, ComponentDefinition>;
-  categories?: Record<string, CategoryDefinition>;
-  fields?: Record<string, CustomFieldDefinition>;
+	components: Record<string, ComponentDefinition>;
+	categories?: Record<string, CategoryDefinition>;
+	fields?: Record<string, CustomFieldDefinition>;
 }
 ```
 
@@ -112,10 +114,10 @@ Package exports `builtInComponents` and `createBuilderConfig`/`mergeBuilderConfi
 
 ```ts
 const config = createBuilderConfig({
-  builtins: true,
-  components: {
-    ProductCard: productCardDefinition
-  }
+	builtins: true,
+	components: {
+		ProductCard: productCardDefinition
+	}
 });
 ```
 
@@ -123,8 +125,8 @@ Or build minimal registry:
 
 ```ts
 const config = createBuilderConfig({
-  builtins: false,
-  components: { Hero: heroDefinition }
+	builtins: false,
+	components: { Hero: heroDefinition }
 });
 ```
 
@@ -157,11 +159,11 @@ Each component render is isolated with `<svelte:boundary>` so broken consumer co
 
 ```ts
 interface EditorState {
-  document: BuilderDocument;
-  selectedId: string | null;
-  viewport: 'desktop' | 'tablet' | 'mobile';
-  mode: 'edit' | 'preview';
-  drag: DragState | null;
+	document: BuilderDocument;
+	selectedId: string | null;
+	viewport: 'desktop' | 'tablet' | 'mobile';
+	mode: 'edit' | 'preview';
+	drag: DragState | null;
 }
 ```
 
@@ -209,14 +211,14 @@ Built-in discriminated union:
 
 ```ts
 type Field =
-  | TextField
-  | TextareaField
-  | NumberField
-  | SelectField
-  | RadioField
-  | BooleanField
-  | ColorField
-  | CustomField;
+	| TextField
+	| TextareaField
+	| NumberField
+	| SelectField
+	| RadioField
+	| BooleanField
+	| ColorField
+	| CustomField;
 ```
 
 Fields map directly to component props. Inspector receives current value, field metadata, read-only state, validation error, and `onchange` callback. Custom fields reference registered Svelte field components by type, keeping config serializable where desired.
@@ -243,10 +245,10 @@ JSON import parses unknown input into structured diagnostics:
 
 ```ts
 interface ValidationIssue {
-  path: Array<string | number>;
-  code: string;
-  message: string;
-  severity: 'error' | 'warning';
+	path: Array<string | number>;
+	code: string;
+	message: string;
+	severity: 'error' | 'warning';
 }
 ```
 
@@ -302,13 +304,13 @@ Primary props:
 
 ```ts
 interface PageBuilderProps {
-  config: BuilderConfig;
-  value: BuilderDocument;
-  onchange?: (document: BuilderDocument) => void;
-  onpublish?: (document: BuilderDocument) => void | Promise<void>;
-  onerror?: (error: BuilderError) => void;
-  historyLimit?: number;
-  readonly?: boolean;
+	config: BuilderConfig;
+	value: BuilderDocument;
+	onchange?: (document: BuilderDocument) => void;
+	onpublish?: (document: BuilderDocument) => void | Promise<void>;
+	onerror?: (error: BuilderError) => void;
+	historyLimit?: number;
+	readonly?: boolean;
 }
 ```
 

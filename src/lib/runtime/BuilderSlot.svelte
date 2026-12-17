@@ -17,7 +17,14 @@
 </script>
 
 {#if editing && editorContext}
-	<EditableSlot editor={editorContext.editor} parentId={context.node.id} slot={name} {className} config={context.config} nodes={nodes} />
+	<EditableSlot
+		editor={editorContext.editor}
+		parentId={context.node.id}
+		slot={name}
+		{className}
+		config={context.config}
+		{nodes}
+	/>
 {:else}
 	<div class={className} data-builder-slot={name}>
 		{#each nodes as node (node.id)}
