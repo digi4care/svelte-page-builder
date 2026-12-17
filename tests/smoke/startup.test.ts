@@ -1,27 +1,60 @@
+import net from 'node:net';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { describe, expect, it } from 'vite-plus/test';
 
 const ROOT = process.cwd();
 const SSR_DIR = `${ROOT}/examples/ssr`;
 
+async function getFreePort(): Promise<number> {
+	const { promise, resolve, reject } = Promise.withResolvers<number>();
+	const server = net.createServer();
+	server.unref();
+	server.on('error', reject);
+	server.listen(0, '127.0.0.1', () => {
+		const address = server.address();
+		if (!address || typeof address === 'string') {
+			server.close(() => reject(new Error('unable to allocate ephemeral port')));
+			return;
+		}
+		const { port } = address;
+		server.close((error) => {
+			if (error) reject(error);
+			else resolve(port);
+		});
+	});
+	return promise;
+}
+
 async function waitForReady(url: string, timeoutMs = 30_000): Promise<Response> {
 	const start = Date.now();
 	let lastError: unknown;
 	while (Date.now() - start < timeoutMs) {
+		const remaining = timeoutMs - (Date.now() - start);
+		if (remaining <= 0) break;
+		const controller = new AbortController();
+		const timer = setTimeout(() => controller.abort(), Math.min(remaining, 5_000));
 		try {
-			const response = await fetch(url);
-			if (response.ok) return response;
+			const response = await fetch(url, { signal: controller.signal });
+			if (response.ok) {
+				clearTimeout(timer);
+				return response;
+			}
 		} catch (error) {
 			lastError = error;
+		} finally {
+			clearTimeout(timer);
 		}
-		await new Promise((resolve) => setTimeout(resolve, 200));
+		// Genuine readiness polling delay; fake timers cannot advance server startup.
+		const { promise, resolve } = Promise.withResolvers<void>();
+		setTimeout(resolve, 200);
+		await promise;
 	}
 	throw new Error(`server did not become ready at ${url}: ${String(lastError)}`);
 }
 
 function startDevServer(cwd: string, port: number): { child: ChildProcess; output: () => string } {
 	let output = '';
-	const child = spawn('vp', ['dev', '--port', String(port), '--bypass-lock'], {
+	const child = spawn('vp', ['dev', '--port', String(port), '--strictPort', '--bypass-lock'], {
 		cwd,
 		detached: true,
 		stdio: ['ignore', 'pipe', 'pipe']
@@ -31,6 +64,9 @@ function startDevServer(cwd: string, port: number): { child: ChildProcess; outpu
 	});
 	child.stderr?.on('data', (chunk: Buffer) => {
 		output += chunk.toString();
+	});
+	child.on('error', (error) => {
+		output += `\n[spawn error] ${error.stack ?? String(error)}\n`;
 	});
 	return { child, output: () => output };
 }
@@ -42,7 +78,10 @@ async function stopDevServer(child: ChildProcess): Promise<void> {
 	} catch {
 		child.kill('SIGTERM');
 	}
-	await new Promise((resolve) => setTimeout(resolve, 1_000));
+	// Genuine process teardown delay.
+	const { promise, resolve } = Promise.withResolvers<void>();
+	setTimeout(resolve, 1_000);
+	await promise;
 	try {
 		process.kill(-child.pid, 'SIGKILL');
 	} catch {
@@ -53,7 +92,7 @@ async function stopDevServer(child: ChildProcess): Promise<void> {
 
 describe('startup regression', () => {
 	it('root playground starts and serves its expected page', async () => {
-		const port = 4391;
+		const port = await getFreePort();
 		const { child, output } = startDevServer(ROOT, port);
 		try {
 			const response = await waitForReady(`http://localhost:${port}/`);
@@ -67,7 +106,7 @@ describe('startup regression', () => {
 	}, 60_000);
 
 	it('SSR example starts and serves its expected page', async () => {
-		const port = 4392;
+		const port = await getFreePort();
 		const { child, output } = startDevServer(SSR_DIR, port);
 		try {
 			const response = await waitForReady(`http://localhost:${port}/`);

@@ -74,7 +74,7 @@ describe('SSR query binding', () => {
 			root: [{ id: 'p', type: 'ProductList', props: { source: 'products' } }]
 		};
 		const data = await resolveQueries(config, ['products']);
-		expect(data).toEqual({ products: undefined });
+		expect(data).toStrictEqual({ products: undefined });
 		const { body } = render(PageRenderer, { props: { config, document, data } });
 		expect(body).not.toContain('Alpha');
 	});

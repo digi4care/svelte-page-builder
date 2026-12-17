@@ -21,7 +21,6 @@
 		insertInto: (parentId: string | null, slot: string, type: string) => void;
 	} = $props();
 
-	const slotName = 'default';
 	setEditorContext({ editor, insertInto });
 	const dnd = new DndController();
 </script>
