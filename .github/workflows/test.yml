@@ -34,6 +34,10 @@ jobs:
       - name: Type check
         run: bun run check
 
+      - name: Install SSR example dependencies
+        working-directory: examples/ssr
+        run: bun install --frozen-lockfile
+
       - name: Unit tests
         run: bun run test
 
@@ -53,10 +57,6 @@ jobs:
       - name: Build CSR example
         working-directory: examples/csr
         run: bun run build
-
-      - name: Install SSR example dependencies
-        working-directory: examples/ssr
-        run: bun install --frozen-lockfile
 
       - name: Build SSR example
         working-directory: examples/ssr
