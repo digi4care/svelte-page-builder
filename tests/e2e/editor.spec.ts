@@ -46,11 +46,11 @@ test('switches to a mobile viewport and narrows the canvas', async ({ page }) =>
 		.poll(() =>
 			page.locator('.spb-canvas').evaluate((el) => Math.round(el.getBoundingClientRect().width))
 		)
-		.toBeLessThan(desktopWidth);
+		.toBeLessThanOrEqual(440);
 	const mobileWidth = await page
 		.locator('.spb-canvas')
 		.evaluate((el) => Math.round(el.getBoundingClientRect().width));
-	expect(mobileWidth).toBeLessThanOrEqual(440);
+	expect(mobileWidth).toBeLessThan(desktopWidth);
 });
 
 test('preview hides the palette and toolbar edit controls', async ({ page }) => {
