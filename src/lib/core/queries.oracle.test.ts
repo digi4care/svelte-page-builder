@@ -23,13 +23,21 @@ const config = createBuilderConfig({
 			label: 'Comp',
 			component: Comp,
 			defaultProps: { source: '' },
-			fields: { source: { type: 'query', label: 'Data source' } }
+			fields: { source: { type: 'query', label: 'Data source' } },
+			slots: {
+				content: { accepts: ['Comp', 'Container'] },
+				sidebar: { accepts: ['Comp', 'Container'] }
+			}
 		},
 		Container: {
 			label: 'Container',
 			component: Comp,
 			defaultProps: {},
-			fields: {}
+			fields: {},
+			slots: {
+				content: { accepts: ['Comp', 'Container'] },
+				sidebar: { accepts: ['Comp', 'Container'] }
+			}
 		}
 	},
 	queries: {
@@ -51,29 +59,41 @@ const generated = {
 	arbitrary: specArb,
 	runs: 20,
 	fixedSeeds: [1, 2, 3],
-	bases: 5
+	bases: 5,
+	constructed: [
+		{ name: 'flat-duplicates', enters: [], build: (spec: string[]) => [...spec] },
+		{
+			name: 'nested-slot-tree',
+			enters: [],
+			build: (spec: string[]) => (spec.length > 0 ? [...spec] : ['a', 'b', 'a'])
+		}
+	]
 } as const;
 
 function documentFromSpec(spec: string[]): BuilderDocument {
-	const children: BuilderNode[] = spec.map((key, index) => ({
+	if (spec.length === 0) {
+		return { version: 1 as const, root: [] };
+	}
+	const nodes: BuilderNode[] = spec.map((key, index) => ({
 		id: `n${index}`,
 		type: 'Comp',
 		props: { source: key },
-		slots: undefined
+		slots: {}
 	}));
+	for (let index = 0; index < nodes.length - 1; index += 1) {
+		const slotName = index % 2 === 0 ? 'content' : 'sidebar';
+		nodes[index].slots = { ...nodes[index].slots, [slotName]: [nodes[index + 1]] };
+	}
 	return {
 		version: 1 as const,
-		root:
-			children.length === 0
-				? []
-				: [
-						{
-							id: 'root',
-							type: 'Container',
-							props: {},
-							slots: { content: children }
-						}
-					]
+		root: [
+			{
+				id: 'root',
+				type: 'Container',
+				props: {},
+				slots: { content: [nodes[0]], sidebar: [] }
+			}
+		]
 	};
 }
 
@@ -120,6 +140,7 @@ oracleProperty<string[], string[], string[]>({
 		{
 			name: 'reversed-collection',
 			law: 'query-key-collection-order',
+			history: { constructed: 'flat-duplicates' },
 			corrupt: (trace) => {
 				const first = trace.find((o) => o.checkpoint === 'keys');
 				const arr = Array.isArray(first?.value) ? (first.value as unknown[]) : [];
@@ -154,11 +175,6 @@ const generatedResolve = {
 	bases: 5
 } as const;
 
-function normalizeResult(value: unknown): unknown {
-	if (value instanceof Error) return { __error: value.message };
-	return value;
-}
-
 oracleProperty<{ keys: string[] }, Array<[string, unknown]>, { keys: string[] }>({
 	id: 'query-resolve-results',
 	law: {
@@ -172,8 +188,8 @@ oracleProperty<{ keys: string[] }, Array<[string, unknown]>, { keys: string[] }>
 	resolve: (plan) => plan,
 	model: (plan) => {
 		return plan.keys.map((key) => {
-			if (key === 'b') return [key, { __error: 'boom-b' }];
-			if (key === 'd') return [key, { __error: 'boom-d' }];
+			if (key === 'b') return [key, { __error: 'boom-b', __isError: true }];
+			if (key === 'd') return [key, { __error: 'boom-d', __isError: true }];
 			if (key === 'a') return [key, 1];
 			if (key === 'c') return [key, 'three'];
 			return [key, undefined];
@@ -182,7 +198,13 @@ oracleProperty<{ keys: string[] }, Array<[string, unknown]>, { keys: string[] }>
 	driver: async (plan, observe) => {
 		if (plan.keys.includes('d')) observe('reach', 'non-error-rejection');
 		const data = await resolveQueries(config, plan.keys);
-		const entries = plan.keys.map((key) => [key, normalizeResult(data[key])]);
+		const entries = plan.keys.map((key) => {
+			const value = data[key];
+			if (value instanceof Error) {
+				return [key, { __error: value.message, __isError: true }];
+			}
+			return [key, value];
+		});
 		observe('result', entries);
 	},
 	check: (_plan, observations, expected) => {
@@ -227,7 +249,7 @@ oracleProperty<{ keys: string[] }, Array<[string, unknown]>, { keys: string[] }>
 							typeof v === 'object' &&
 							'__error' in v &&
 							typeof v.__error === 'string'
-								? [k, v.__error]
+								? [k, { __error: String((v as Record<string, unknown>).__error) }]
 								: [k, v]
 						)
 					};

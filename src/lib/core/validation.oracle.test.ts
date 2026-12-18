@@ -18,7 +18,6 @@ const config = createBuilderConfig({
 
 // Law 1: validator never throws on arbitrary input (safety).
 {
-	const arbitrary = fc.anything();
 	oracleProperty<unknown, { threw: boolean }, unknown>({
 		id: 'validation-safety',
 		law: {
@@ -26,7 +25,13 @@ const config = createBuilderConfig({
 			authority: 'src/lib/core/validation.ts validateDocument',
 			limits: 'No-throw safety only; correctness of issues is covered by boundary cases.'
 		},
-		histories: { arbitrary, runs: 30, fixedSeeds: [1, 2, 3], bases: 3 },
+		histories: {
+			arbitrary: fc.anything(),
+			runs: 30,
+			fixedSeeds: [1, 2, 3],
+			bases: 3,
+			constructed: [{ name: 'plain-document', enters: [], build: () => ({ version: 1, root: [] }) }]
+		},
 		resolve: (input) => input,
 		model: () => ({ threw: false }),
 		driver: (input, observe) => {
@@ -43,6 +48,17 @@ const config = createBuilderConfig({
 			const v = differs('threw', 'validation-safety', actual, expected.threw);
 			return v ?? pass;
 		},
+		calibrations: [
+			{
+				name: 'reported-threw',
+				law: 'validation-safety',
+				history: { constructed: 'plain-document' },
+				corrupt: (trace) =>
+					trace.map((o) =>
+						o.checkpoint === 'threw' ? { checkpoint: o.checkpoint, value: true } : o
+					)
+			}
+		],
 		owns: ['src/lib/core/validation.ts']
 	});
 }

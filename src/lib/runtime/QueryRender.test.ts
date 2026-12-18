@@ -38,7 +38,12 @@ describe('runtime query rendering', () => {
 				root: [{ id: 'p', type: 'ProductList', props: { source: 'products' } }]
 			}
 		});
+		expect(screen.getByRole('list')).toBeInTheDocument();
+		expect(screen.getByRole('list').querySelectorAll('li')).toHaveLength(0);
 		expect(screen.queryByText('Alpha')).toBeNull();
+		expect(screen.queryByText('Could not render ProductList.')).toBeNull();
+		expect(screen.queryByText('Unknown component: ProductList')).toBeNull();
+		expect(screen.queryByRole('status')).toBeNull();
 	});
 
 	it('keeps siblings rendering when one query component has no data', () => {

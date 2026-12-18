@@ -1,9 +1,33 @@
 import net from 'node:net';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { spawn, type ChildProcess, execSync } from 'node:child_process';
 import { describe, expect, it } from 'vite-plus/test';
 
 const ROOT = process.cwd();
 const SSR_DIR = `${ROOT}/examples/ssr`;
+
+type SsrDepsPresencePredicate = () => boolean;
+type SsrDepsInstaller = () => void;
+
+function ssrDepsPresent(): boolean {
+	return (
+		existsSync(`${SSR_DIR}/node_modules/svelte-page-builder`) &&
+		existsSync(`${SSR_DIR}/node_modules/vite-plus`) &&
+		existsSync(`${SSR_DIR}/node_modules/.bin/vp`)
+	);
+}
+
+function installSsrDeps(): void {
+	execSync('bun install --frozen-lockfile', { cwd: SSR_DIR, stdio: 'inherit' });
+}
+
+function ensureSsrDeps(
+	present: SsrDepsPresencePredicate = ssrDepsPresent,
+	install: SsrDepsInstaller = installSsrDeps
+): void {
+	if (present()) return;
+	install();
+}
 
 async function getFreePort(): Promise<number> {
 	const { promise, resolve, reject } = Promise.withResolvers<number>();
@@ -91,6 +115,27 @@ async function stopDevServer(child: ChildProcess): Promise<void> {
 }
 
 describe('startup regression', () => {
+	it('SSR dependency guard skips install when required deps exist', () => {
+		let installCount = 0;
+		ensureSsrDeps(
+			() => true,
+			() => {
+				installCount++;
+			}
+		);
+		expect(installCount).toBe(0);
+	});
+	it('SSR dependency guard invokes installer once when required deps are missing', () => {
+		let installCount = 0;
+		ensureSsrDeps(
+			() => false,
+			() => {
+				installCount++;
+			}
+		);
+		expect(installCount).toBe(1);
+	});
+
 	it('root playground starts and serves its expected page', async () => {
 		const port = await getFreePort();
 		const { child, output } = startDevServer(ROOT, port);
@@ -107,6 +152,7 @@ describe('startup regression', () => {
 
 	it('SSR example starts and serves its expected page', async () => {
 		const port = await getFreePort();
+		ensureSsrDeps();
 		const { child, output } = startDevServer(SSR_DIR, port);
 		try {
 			const response = await waitForReady(`http://localhost:${port}/`);

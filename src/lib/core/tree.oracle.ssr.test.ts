@@ -13,6 +13,23 @@ import {
 import { oracleProperty, differs, pass } from '@tanstack/oracles';
 import * as fc from 'fast-check';
 
+// Residual oracle gaps audited 2026-12-18 (7 mutants in src/lib/core/tree.ts):
+// - M147 (L182, insertNode): fallback commandError('destination-not-found') after
+//   replaceDestinationChildren returns null. Unreachable: children were already
+//   validated non-null via getDestinationChildren, so replaceDestinationChildren
+//   cannot return null (root slot returns the document; nested parent exists).
+// - M158 (L201, removeAtLocation): branch `if (!children)` is never taken.
+//   Unreachable: getDestinationChildren returns null only for parentId===null with
+//   slot !== 'root' or a missing parent; a location from findNodeLocation has
+//   slot 'root' when parentId is null, and an existing parent otherwise.
+// - M160 (L201, removeAtLocation): same fallback `return null` as M158.
+// - M178 (L214, deleteNode): fallback commandError after removeAtLocation
+//   returns null. Unreachable by the same invariant as M158/M160.
+// - M226 (L261, moveNode): branch `if (!removed)` is never taken.
+//   Unreachable by the same invariant as M158/M160.
+// - M228, M229 (L261, moveNode): same fallback commandError as M226.
+// No valid public document/operation history reaches these lines; they are
+// defensive returns that cannot trigger after the preceding guards.
 const OPERATIONS_LAW = 'tree-operations';
 const DEFAULT_DUPLICATE_LAW = 'tree-duplicate-default-ids';
 const CROSS_SLOT_MOVE_LAW = 'tree-cross-slot-move';
@@ -223,10 +240,15 @@ function flatTreeFrom(doc: BuilderDocument): FlatTree {
 		}
 		seenObjects.add(node);
 		seenIds.add(node.id);
+		const hasSlots = Object.prototype.hasOwnProperty.call(node, 'slots');
 		tree.nodes.set(node.id, {
 			type: node.type,
 			props: { ...node.props },
-			slots: node.slots ? Object.keys(node.slots) : 'absent'
+			slots: hasSlots
+				? node.slots === undefined
+					? 'undefined'
+					: Object.keys(node.slots as Record<string, unknown>)
+				: 'absent'
 		});
 		tree.locations.set(node.id, { parentId, slot, index });
 		if (node.slots) {
@@ -360,7 +382,9 @@ function attachSubtree(
 			? [...meta.slots]
 			: fromDuplicate
 				? 'undefined'
-				: 'absent';
+				: meta.slots === 'undefined'
+					? 'undefined'
+					: 'absent';
 		tree.nodes.set(id, { type: meta.type, props: { ...meta.props }, slots });
 		tree.locations.set(id, {
 			parentId: isRoot ? dest.parentId : mapped.get(oldLoc.parentId!)!,
@@ -823,7 +847,7 @@ oracleProperty<Plan, { steps: ModelStep[]; finalIds: string[] }, Plan>({
 		authority:
 			'User-approved Oracle law set; src/lib/core/tree.ts public command/query contract and tree.test.ts regression evidence',
 		limits:
-			'Mixed generated operation grammar over a fixed small document: insert/update/delete/duplicate/move sequences (length 0–6) freely mix valid and invalid IDs, parentIds (null, existing, nested, missing), slot names (root, content, missing), and integer indices (-1..4); rejected outcomes are expected contract results. Inserted nodes are leaves or two-node subtrees; duplicate uses a deterministic injected ID factory (fallback-k when exhausted) while the default factory is covered by tree-duplicate-default-ids. Props use replace semantics, not merge. Internal representation, call counts, and performance are excluded. Cross-slot same-parent moves with two non-empty slots are covered by tree-cross-slot-move.'
+			'Mixed generated operation grammar over a fixed small document: insert/update/delete/duplicate/move sequences (length 0–6) freely mix valid and invalid IDs, parentIds (null, existing, nested, missing), slot names (root, content, missing), and integer indices (-1..4); rejected outcomes are expected contract results. Inserted nodes are leaves or two-node subtrees; duplicate uses a deterministic injected ID factory (fallback-k when exhausted) while the default factory is covered by tree-duplicate-default-ids. Props use replace semantics, not merge. The model distinguishes an absent slots property from an explicit slots: undefined for both round-trip and public command behavior. Internal representation, call counts, and performance are excluded. Cross-slot same-parent moves with two non-empty slots are covered by tree-cross-slot-move. Residual gap mutants are unreachable defensive branches in src/lib/core/tree.ts, not public behavior gaps: insertNode destination-not-found after getDestinationChildren (L182); removeAtLocation children-missing guard (L201) and null result (L201); deleteNode node-not-found after removeAtLocation (L214); moveNode removeAtLocation failure (L261) and its node-not-found results (L261). These cannot be reached through validated public command inputs because findNodeLocation/findNode already guarantee the source exists and getDestinationChildren already validates the destination.'
 	},
 	histories: generated,
 	resolve: (plan) => plan,

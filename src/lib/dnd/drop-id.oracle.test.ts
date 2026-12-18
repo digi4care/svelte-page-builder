@@ -2,13 +2,13 @@ import { decodeDropId, encodeDropId } from './drop-id.js';
 import { oracleProperty, differs, pass } from '@tanstack/oracles';
 import * as fc from 'fast-check';
 
-const noColon = fc.string({ minLength: 1, maxLength: 8 }).filter((s) => !s.includes(':'));
+const anyText = fc.string({ minLength: 1, maxLength: 8 });
 
 type Case = { parentId: string | null; slot: string };
 
 const nestedCaseArb: fc.Arbitrary<Case> = fc.record({
-	parentId: noColon,
-	slot: noColon
+	parentId: anyText,
+	slot: anyText
 });
 
 const caseArb: fc.Arbitrary<Case> = fc.oneof(
@@ -20,7 +20,11 @@ const generated = {
 	arbitrary: caseArb,
 	runs: 20,
 	fixedSeeds: [1, 2, 3],
-	bases: 5
+	bases: 5,
+	fixed: [
+		{ name: 'legacy-colon-free', history: { parentId: 'parent', slot: 'slot' } },
+		{ name: 'versioned-colon', history: { parentId: 'a:b', slot: 'c:d' } }
+	]
 } as const;
 
 // Law 1: encode then decode round-trips for root and nested destinations.
@@ -31,7 +35,7 @@ oracleProperty<Case, { parentId: string | null; slot: string }, Case>({
 			'Encoding a drop target and decoding the result returns the original parent and slot.',
 		authority: 'src/lib/dnd/drop-id.ts encodeDropId/decodeDropId contract',
 		limits:
-			"Root destination is exercised only as {parentId:null,slot:'root'}; nested destinations require non-empty, colon-free parentId and slot strings. encodeDropId(null,'x') and other null-parent slot variants are not covered or contractual."
+			"Root destination is exercised only as {parentId:null,slot:'root'}; nested destinations require non-empty parentId and slot strings, including colon-bearing values handled by the versioned slot2: encoding. encodeDropId(null,'x') and other null-parent slot variants are not covered or contractual."
 	},
 	histories: generated,
 	resolve: (c) => c,
@@ -55,6 +59,7 @@ oracleProperty<Case, { parentId: string | null; slot: string }, Case>({
 		{
 			name: 'broken-decode',
 			law: 'drop-id-roundtrip',
+			history: { fixed: 'legacy-colon-free' },
 			corrupt: (trace) => trace.map((o) => ({ checkpoint: o.checkpoint, value: null }))
 		}
 	],
@@ -105,6 +110,7 @@ oracleProperty<string, null, string>({
 		{
 			name: 'false-accept',
 			law: 'drop-id-rejection',
+			history: { enumerated: 0 },
 			corrupt: (trace) =>
 				trace.map((o) => ({ checkpoint: o.checkpoint, value: { parentId: 'x', slot: 'y' } }))
 		}
