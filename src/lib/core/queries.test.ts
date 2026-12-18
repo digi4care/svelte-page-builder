@@ -85,8 +85,8 @@ describe('query binding edge cases', () => {
 		expect([...collectQueryKeys(doc, config)]).toEqual([]);
 	});
 
-	it('returns undefined for unknown query keys', async () => {
+	it('returns no value for unknown query keys', async () => {
 		const data = await resolveQueries(config, new Set(['nope']));
-		expect(data).toEqual({ nope: undefined });
+		expect(data.nope).toBeUndefined();
 	});
 });

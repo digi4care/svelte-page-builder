@@ -2,13 +2,14 @@ import { decodeDropId, encodeDropId } from './drop-id.js';
 import { oracleProperty, differs, pass } from '@tanstack/oracles';
 import * as fc from 'fast-check';
 
-const anyText = fc.string({ minLength: 1, maxLength: 8 });
+const anyText = fc.string({ unit: 'binary', minLength: 1, maxLength: 8 });
+const anySlot = fc.string({ unit: 'binary', minLength: 0, maxLength: 8 });
 
 type Case = { parentId: string | null; slot: string };
 
 const nestedCaseArb: fc.Arbitrary<Case> = fc.record({
 	parentId: anyText,
-	slot: anyText
+	slot: anySlot
 });
 
 const caseArb: fc.Arbitrary<Case> = fc.oneof(
@@ -23,6 +24,7 @@ const generated = {
 	bases: 5,
 	fixed: [
 		{ name: 'legacy-colon-free', history: { parentId: 'parent', slot: 'slot' } },
+		{ name: 'legacy-encoding-stability', history: { parentId: 'parent', slot: 'a.b/c' } },
 		{ name: 'versioned-colon', history: { parentId: 'a:b', slot: 'c:d' } }
 	]
 } as const;
@@ -35,7 +37,7 @@ oracleProperty<Case, { parentId: string | null; slot: string }, Case>({
 			'Encoding a drop target and decoding the result returns the original parent and slot.',
 		authority: 'src/lib/dnd/drop-id.ts encodeDropId/decodeDropId contract',
 		limits:
-			"Root destination is exercised only as {parentId:null,slot:'root'}; nested destinations require non-empty parentId and slot strings, including colon-bearing values handled by the versioned slot2: encoding. encodeDropId(null,'x') and other null-parent slot variants are not covered or contractual."
+			"Root destination is exercised only as {parentId:null,slot:'root'}; nested destinations require non-empty parentId strings, while slot strings may be empty, including colon-bearing values handled by the versioned slot2:/slot3: encodings. encodeDropId(null,'x') and other null-parent slot variants are not covered or contractual."
 	},
 	histories: generated,
 	resolve: (c) => c,
@@ -77,7 +79,18 @@ const badIds = [
 	'slot::',
 	':',
 	'a:b',
-	'slot:parent:'
+	'slot2:',
+	'slot2::x',
+	'slot2:%ZZ:content',
+	'slot2:parent:%ZZ',
+	'slot2:%:content',
+	'slot3:',
+	'slot3:%0061',
+	'slot3::',
+	'slot3::%0061',
+	'slot3:%ZZZZ:%0061',
+	'slot3:%0061:%ZZZZ',
+	'slot3:%0061:%0062:%0063'
 ];
 
 const rejectionGenerated = {
@@ -90,7 +103,8 @@ oracleProperty<string, null, string>({
 	law: {
 		statement: 'Decoding an unrecognized drop id returns null.',
 		authority: 'src/lib/dnd/drop-id.ts decodeDropId contract',
-		limits: 'Fixed set of malformed inputs; colon-containing valid values excluded.'
+		limits:
+			'Fixed set of malformed inputs including slot2: and slot3: shapes; valid empty-slot cases are excluded.'
 	},
 	histories: rejectionGenerated,
 	resolve: (id) => id,

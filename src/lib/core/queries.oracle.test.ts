@@ -66,6 +66,11 @@ const generated = {
 			name: 'nested-slot-tree',
 			enters: [],
 			build: (spec: string[]) => (spec.length > 0 ? [...spec] : ['a', 'b', 'a'])
+		},
+		{
+			name: 'nonempty-registered-keys',
+			enters: [],
+			build: (_spec: string[]) => ['a', 'b', 'a']
 		}
 	]
 } as const;
@@ -140,7 +145,7 @@ oracleProperty<string[], string[], string[]>({
 		{
 			name: 'reversed-collection',
 			law: 'query-key-collection-order',
-			history: { constructed: 'flat-duplicates' },
+			history: { constructed: 'nonempty-registered-keys' },
 			corrupt: (trace) => {
 				const first = trace.find((o) => o.checkpoint === 'keys');
 				const arr = Array.isArray(first?.value) ? (first.value as unknown[]) : [];

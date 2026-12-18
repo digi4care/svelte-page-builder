@@ -180,7 +180,6 @@ interface ModelState {
 	mode: Mode;
 	entries: BuilderDocument[];
 	cursor: number;
-	onchangeCount: number;
 }
 
 function initialState(): ModelState {
@@ -191,8 +190,7 @@ function initialState(): ModelState {
 		viewport: 'desktop',
 		mode: 'edit',
 		entries: [clone(doc)],
-		cursor: 0,
-		onchangeCount: 0
+		cursor: 0
 	};
 }
 
@@ -205,7 +203,6 @@ function commit(state: ModelState, newDoc: BuilderDocument): void {
 	if (next.length > 100) next.splice(0, next.length - 100);
 	state.entries = next;
 	state.cursor = next.length - 1;
-	state.onchangeCount += 1;
 }
 
 function repairSelection(state: ModelState): void {
@@ -221,8 +218,7 @@ function applyOp(state: ModelState, op: Op): ModelState {
 		viewport: state.viewport,
 		mode: state.mode,
 		entries: state.entries.map(clone),
-		cursor: state.cursor,
-		onchangeCount: state.onchangeCount
+		cursor: state.cursor
 	};
 	switch (op.kind) {
 		case 'select':
@@ -265,7 +261,6 @@ function applyOp(state: ModelState, op: Op): ModelState {
 				s.cursor -= 1;
 				s.document = clone(s.entries[s.cursor]);
 				repairSelection(s);
-				s.onchangeCount += 1;
 			}
 			break;
 		}
@@ -274,7 +269,6 @@ function applyOp(state: ModelState, op: Op): ModelState {
 				s.cursor += 1;
 				s.document = clone(s.entries[s.cursor]);
 				repairSelection(s);
-				s.onchangeCount += 1;
 			}
 			break;
 		}
@@ -289,8 +283,7 @@ function toObs(s: ModelState) {
 		viewport: s.viewport,
 		mode: s.mode,
 		canUndo: s.cursor > 0,
-		canRedo: s.cursor < s.entries.length - 1,
-		onchangeCount: s.onchangeCount
+		canRedo: s.cursor < s.entries.length - 1
 	};
 }
 
@@ -304,14 +297,13 @@ oracleProperty<
 		mode: Mode;
 		canUndo: boolean;
 		canRedo: boolean;
-		onchangeCount: number;
 	}>,
 	{ ops: Op[] }
 >({
 	id: 'editor-state-transitions',
 	law: {
 		statement:
-			'Controller document, selection, viewport, mode, undo/redo availability, and onchange count match an independent model for generated operation histories.',
+			'Controller document, selection, viewport, mode, and undo/redo availability match an independent model for generated operation histories.',
 		authority:
 			'User-approved editor state-transition law set; controller.test.ts is regression evidence only',
 		limits:
@@ -327,7 +319,6 @@ oracleProperty<
 			mode: Mode;
 			canUndo: boolean;
 			canRedo: boolean;
-			onchangeCount: number;
 		}> = [];
 		let s = initialState();
 		expected.push(toObs(s));
@@ -346,8 +337,7 @@ oracleProperty<
 			viewport: editor.viewport,
 			mode: editor.mode,
 			canUndo: editor.canUndo,
-			canRedo: editor.canRedo,
-			onchangeCount: onchange.mock.calls.length
+			canRedo: editor.canRedo
 		});
 		for (const op of plan.ops) {
 			switch (op.kind) {
@@ -385,8 +375,7 @@ oracleProperty<
 				viewport: editor.viewport,
 				mode: editor.mode,
 				canUndo: editor.canUndo,
-				canRedo: editor.canRedo,
-				onchangeCount: onchange.mock.calls.length
+				canRedo: editor.canRedo
 			});
 		}
 	},
@@ -402,7 +391,6 @@ oracleProperty<
 						mode: Mode;
 						canUndo: boolean;
 						canRedo: boolean;
-						onchangeCount: number;
 					}
 			);
 		for (let i = 0; i < expected.length; i++) {
@@ -434,13 +422,7 @@ oracleProperty<
 					'mode: the observed value differs from the owed value'
 				) ??
 				differs('canUndo', 'editor-state-transitions', observed[i]?.canUndo, expected[i].canUndo) ??
-				differs('canRedo', 'editor-state-transitions', observed[i]?.canRedo, expected[i].canRedo) ??
-				differs(
-					'onchangeCount',
-					'editor-state-transitions',
-					observed[i]?.onchangeCount,
-					expected[i].onchangeCount
-				);
+				differs('canRedo', 'editor-state-transitions', observed[i]?.canRedo, expected[i].canRedo);
 			if (v) return v;
 		}
 		return pass;

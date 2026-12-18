@@ -195,9 +195,25 @@ const builtinNames = Object.keys(builtInComponents);
 		model: () => ({ unchanged: true }),
 		driver: (_h, observe) => {
 			const base = createBuilderConfig({ builtins: false, components: { A: comp } });
-			const before = Object.keys(base.components);
-			mergeBuilderConfig(base, { components: { B: comp } });
-			observe('unchanged', JSON.stringify(Object.keys(base.components)) === JSON.stringify(before));
+			const originalEntries = Object.entries(base.components);
+			const originalA = base.components.A;
+			let threw = false;
+			try {
+				mergeBuilderConfig(
+					base,
+					{ components: { A: { ...comp, label: 'Ext' } } },
+					{ allowOverrides: ['A'] }
+				);
+			} catch (e) {
+				if (e instanceof BuilderConfigError) threw = true;
+				else throw e;
+			}
+			const unchanged =
+				!threw &&
+				base.components.A === originalA &&
+				Object.keys(base.components).length === originalEntries.length &&
+				originalEntries.every(([key, value]) => base.components[key] === value);
+			observe('unchanged', unchanged);
 		},
 		check: (_h, observations, expected) => {
 			const actual = observations.find((o) => o.checkpoint === 'unchanged')?.value;
